@@ -1,9 +1,9 @@
 import { onRequestGet } from "./functions/api/scan.js";
 
 const PAY_LINKS = {
-  "149": "PASTE_149_PAYSTACK_URL_HERE",
-  "350": "PASTE_350_PAYSTACK_URL_HERE",
-  "130": "PASTE_130_PAYSTACK_URL_HERE"
+  "149": "PASTE_149_CHECKOUT_URL_HERE",
+  "350": "PASTE_350_CHECKOUT_URL_HERE",
+  "130": "PASTE_130_CHECKOUT_URL_HERE"
 };
 
 const PLANS = {
@@ -47,7 +47,10 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 .lbl{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 .inp{width:100%;padding:10px 12px;border:1px solid #CFD5E0;border-radius:8px;font-size:14px;background:#fff;color:#181B20}
 .pm{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #DCE1EA;border-radius:10px;padding:11px 12px;margin-top:8px;cursor:pointer;font-size:14px;font-weight:600}
-.pm input{accent-color:#DE3723;width:16px;height:16px;margin:0}
+.pm:has(input:checked){border-color:#DE3723;background:#FFF8F6}
+.pm-left{display:flex;align-items:center;gap:10px;min-width:0}
+.pm-icons{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.pm input{accent-color:#DE3723;width:16px;height:16px;margin:0;flex-shrink:0}
 .pm span small{display:block;font-weight:400;font-size:12px;color:#525A68}
 .line{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid #F0F2F6}
 .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:12px 0}
@@ -55,8 +58,21 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 .warn{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#FEF3F2;border:1px solid #FECDCA;color:#B42318;font-size:12.5px}
 .warn.on{display:block}
 `;
-
 const LOGO = `<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#181B20"/><path d="M24 11H14.5C12.6 11 11 12.6 11 14.5C11 16.4 12.6 18 14.5 18H21.5C23.4 18 25 19.6 25 21.5C25 23.4 23.4 25 21.5 25H12" stroke="#DE3723" stroke-width="3.2" stroke-linecap="round"/><circle cx="25" cy="11" r="2.2" fill="#FF8A3D"/></svg>`;
+
+const ICON_CARDS = `
+<svg width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><rect width="38" height="24" rx="4" fill="#1A1F71"/><text x="19" y="15.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" font-family="system-ui,sans-serif">VISA</text></svg>
+<svg width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><rect width="38" height="24" rx="4" fill="#F3F4F6" stroke="#D1D5DB"/><circle cx="15.5" cy="12" r="6" fill="#EB001B"/><circle cx="22.5" cy="12" r="6" fill="#F79E1B" fill-opacity=".88"/></svg>`;
+
+const ICON_BANK = `
+<svg width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><rect width="38" height="24" rx="4" fill="#EEF2FF" stroke="#C7D2FE"/><path d="M19 5L29 10H9L19 5ZM11 11.5H13.5V16.5H11V11.5ZM17.75 11.5H20.25V16.5H17.75V11.5ZM24.5 11.5H27V16.5H24.5V11.5ZM9 18H29V19.5H9V18Z" fill="#1E3A8A"/></svg>`;
+
+const ICON_MOMO = `
+<svg width="46" height="24" viewBox="0 0 46 24" aria-hidden="true"><rect width="46" height="24" rx="4" fill="#16A34A"/><text x="23" y="15" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif">M-PESA</text></svg>`;
+
+const ICON_WALLETS = `
+<svg width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><rect width="38" height="24" rx="4" fill="#111827"/><text x="19" y="15" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700" font-family="system-ui,sans-serif">Apple</text></svg>
+<svg width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><rect width="38" height="24" rx="4" fill="#fff" stroke="#D1D5DB"/><text x="19" y="15" text-anchor="middle" fill="#1F2937" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif">G Pay</text></svg>`;
 
 const PRICING_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -92,7 +108,6 @@ if (dom) {
 </script>
 </body>
 </html>`;
-
 function renderCheckout(planId, domain) {
   const id = PLANS[planId] ? planId : "149";
   const p = PLANS[id];
@@ -127,11 +142,11 @@ function renderCheckout(planId, domain) {
 </div>
 <div class="card">
 <h2 style="margin:0 0 4px;font-size:18px">Payment Method</h2>
-<p style="margin:0;color:#525A68;font-size:13px">Processed on Paystack encrypted checkout with 3D Secure verification.</p>
-<label class="pm"><span>Card<small>Visa, Mastercard, Verve, Amex</small></span><input type="radio" name="method" value="card" checked></label>
-<label class="pm"><span>Bank Transfer<small>Direct bank payment on Paystack</small></span><input type="radio" name="method" value="bank"></label>
-<label class="pm"><span>Mobile Money<small>M-Pesa and supported wallets</small></span><input type="radio" name="method" value="mobile_money"></label>
-<label class="pm"><span>Apple Pay / Google Pay<small>Express wallet on supported devices</small></span><input type="radio" name="method" value="wallet"></label>
+<p style="margin:0;color:#525A68;font-size:13px">Encrypted StederX checkout with bank 3D Secure protection.</p>
+<label class="pm"><div class="pm-left"><div class="pm-icons">${ICON_CARDS}</div><span>Card<small>Visa, Mastercard, Verve, Amex</small></span></div><input type="radio" name="method" value="card" checked></label>
+<label class="pm"><div class="pm-left"><div class="pm-icons">${ICON_BANK}</div><span>Bank Transfer<small>Direct bank payment (PesaLink / transfer)</small></span></div><input type="radio" name="method" value="bank"></label>
+<label class="pm"><div class="pm-left"><div class="pm-icons">${ICON_MOMO}</div><span>Mobile Money<small>M-Pesa and Airtel Money</small></span></div><input type="radio" name="method" value="mobile_money"></label>
+<label class="pm"><div class="pm-left"><div class="pm-icons">${ICON_WALLETS}</div><span>Apple Pay / Google Pay<small>Express wallet on supported devices</small></span></div><input type="radio" name="method" value="wallet"></label>
 </div>
 </div>
 <aside class="card summary">
@@ -139,8 +154,8 @@ function renderCheckout(planId, domain) {
 <div class="line"><span>${p.name}</span><b>${p.price}</b></div>
 <div class="line"><span style="color:#525A68">Delivery</span><span>${p.turnaround}</span></div>
 <div class="tot"><span>Estimated total</span><span>${p.price}</span></div>
-<button type="submit" class="btn red">Pay ${p.price} on Paystack</button>
-<div id="warnBox" class="warn">Add your live Paystack URL for the ${p.price} plan inside PAY_LINKS in worker.js to launch checkout.</div>
+<button type="submit" class="btn red">Pay ${p.price}</button>
+<div id="warnBox" class="warn">Live checkout URL for the ${p.price} plan is not connected yet inside PAY_LINKS in worker.js.</div>
 <p class="note">Only submit domains you own or have written permission to review. Receipts are emailed automatically after payment.</p>
 </aside>
 </form>
@@ -182,11 +197,6 @@ export default {
       if (domain) back.searchParams.set("domain", domain);
       back.searchParams.set("setup", "1");
       return Response.redirect(back.toString(), 302);
-    }
-    if (url.pathname === "/pricing" || url.pathname === "/pricing.html") {
-      return new Response(PRICING_HTML, {
-        headers: { "content-type": "text/html; charset=UTF-8" }
-      });
     }
     if (url.pathname === "/pricing" || url.pathname === "/pricing.html") {
       return new Response(PRICING_HTML, {
