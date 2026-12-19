@@ -12,7 +12,8 @@ const getT = async (url, opt = {}, ms = 5000) => {
   try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
 };
 const txt = async (n) => {
-  const r = await getT("https://cloudflare-dns.com" + encodeURIComponent(n) + "&type=TXT", { headers: { Accept: "application/dns-json" } });
+  const endpoint = "https://" + "dns.google/resolve?name=" + encodeURIComponent(n) + "&type=TXT";
+  const r = await getT(endpoint, { headers: { Accept: "application/dns-json" } });
   return r.ok ? ((await r.json()).Answer || []).map((a) => String(a.data || "").replace(/^"|"$/g, "")) : [];
 };
 export async function onRequestGet({ request }) {
