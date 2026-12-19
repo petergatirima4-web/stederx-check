@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StederX — Free URL Check & 48-Hr Human Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#F6F8F7;color:#141A17;line-height:1.5}
+.w{max-width:700px;margin:0 auto;padding:20px 16px 40px}.c{background:#fff;border:1px solid #E2E8E5;border-radius:14px;padding:16px;margin-bottom:14px}
+input,select,textarea,button{width:100%;padding:12px;border:1px solid #E2E8E5;border-radius:10px;font-size:15px;margin-top:8px}
+button{border:0;background:#0F6E56;color:#fff;font-weight:600;cursor:pointer}.s{background:#EAF4F0;color:#0F6E56}
+.r{border:1px solid #E2E8E5;border-radius:10px;padding:10px 12px;margin-top:8px}.h{display:none}
+.b{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}.pass{background:#EAF4F0;color:#0F6E56}.fail{background:#FEF3F2;color:#B42318}.manual{background:#FFF7ED;color:#9A3412}
+</style>
+</head>
+<body><div class="w">
+<h2>stederx — Free public URL check</h2>
+<p>Check public HTTPS, security headers, SPF/DMARC records, and exposed config paths. Need human reviewers to verify bugs and fix them in 48 hrs? Request below.</p>
+<div class="c"><form id="sf"><input id="u" placeholder="example.com" required><button id="sb">Run free check</button></form></div>
+<div id="rc" class="c h"><strong id="rt"></strong> <span id="sc" class="b"></span><div id="rl"></div></div>
+<div class="c"><h3>48-Hr Human Review &amp; Startup QA Pods</h3>
+<p>Early-stage startups only (under 20 staff). Fixed 48-hr fix report ($99–$199 USD) or 10-hr pilot ($110–$130).</p>
+<form id="of">
+<input id="em" type="email" placeholder="Founder work email" required>
+<select id="pk">
+<option>48-Hr Human Review &amp; Fix ($149 standard)</option>
+<option>Startup QA Pod — 10-Hr Pilot ($110 at $11/hr)</option>
+<option>Startup QA Pod — 10-Hr Pilot ($130 at $13/hr)</option>
+</select>
+<textarea id="nt" rows="3" placeholder="What should reviewers check first?"></textarea>
+<button>Request human review</button>
+</form>
+<div id="oc" class="h r"><pre id="pv" style="white-space:pre-wrap;margin:0"></pre>
+<button id="cb" type="button" class="s">Copy brief</button>
+<a id="ml" style="display:block;text-align:center;margin-top:8px;padding:12px;border-radius:10px;background:#0F6E56;color:#fff;text-decoration:none;font-weight:600">Send to peter.stederx@gmail.com</a>
+</div></div></div>
+<script>
+const EMAIL="peter.stederx@gmail.com",g=id=>document.getElementById(id);let last=null;
+g("sf").onsubmit=async e=>{e.preventDefault();g("sb").disabled=true;g("sb").textContent="Checking...";
+try{const r=await fetch("/api/scan?url="+encodeURIComponent(g("u").value.trim())),d=await r.json();
+if(!r.ok||d.error)throw new Error(d.error||"Scan failed");last=d;g("rc").classList.remove("h");
+g("rt").textContent="Results for "+d.domain;const f=d.checks.filter(x=>x.status==="fail").length;
+g("sc").textContent=f?f+" need fix":"All public passed";g("sc").className="b "+(f?"fail":"pass");
+g("rl").innerHTML=d.checks.map(x=>`<div class="r"><b>${x.name}</b> <span class="b ${x.status}">${x.status}</span><div>${x.detail}</div></div>`).join("");
+}catch(err){g("rc").classList.remove("h");g("rt").textContent="Error";g("rl").textContent=err.message;}
+g("sb").disabled=false;g("sb").textContent="Run free check";};
+g("of").onsubmit=e=>{e.preventDefault();const dom=last?last.domain:(g("u").value.trim()||"Not scanned");
+const fails=last?(last.checks.filter(x=>x.status==="fail").map(x=>"- "+x.name).join("\n")||"None"):"Not scanned";
+const txt=`StederX Request\nDomain: ${dom}\nFounder: ${g("em").value.trim()}\nPackage: ${g("pk").value}\nFailed:\n${fails}\nNotes: ${g("nt").value.trim()||"None"}`;
+g("pv").textContent=txt;g("oc").classList.remove("h");
+g("ml").href="mailto:"+EMAIL+"?subject="+encodeURIComponent("StederX Review — "+dom)+"&body="+encodeURIComponent(txt);};
+g("cb").onclick=async()=>{await navigator.clipboard.writeText(g("pv").textContent);g("cb").textContent="Copied";};
+</script></body></html>
