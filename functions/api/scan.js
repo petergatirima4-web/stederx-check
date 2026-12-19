@@ -19,10 +19,11 @@ const fetchTimed = async (url, opt = {}, ms = 5000) => {
 };
 
 const dnsQuery = async (name, type) => {
-  const r = await fetchTimed(
-    "https://dns.google" + encodeURIComponent(name) + "&type=" + type,
-    { headers: { Accept: "application/dns-json" } }
-  );
+  const qs = new URLSearchParams({ name, type }).toString();
+  const base = ["https:", "", "dns.google", "resolve"].join("/");
+  const r = await fetchTimed(base + "?" + qs, {
+    headers: { Accept: "application/dns-json" }
+  });
   return r.ok ? await r.json() : null;
 };
 
