@@ -7,70 +7,157 @@ const isPrivate = (h) => {
   }
   return false;
 };
+
 const fetchTimed = async (url, opt = {}, ms = 5000) => {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-  try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    return await fetch(url, { ...opt, signal: c.signal });
+  } finally {
+    clearTimeout(t);
+  }
 };
+
 const dnsQuery = async (name, type) => {
-  const r = await fetchTimed("https://dns.google" + encodeURIComponent(name) + "&type=" + type, { headers: { Accept: "application/dns-json" } });
+  const r = await fetchTimed(
+    "https://dns.google" + encodeURIComponent(name) + "&type=" + type,
+    { headers: { Accept: "application/dns-json" } }
+  );
   return r.ok ? await r.json() : null;
 };
-const txtRecords = async (name) => ((await dnsQuery(name, "TXT"))?.Answer || []).map((a) => String(a.data || "").replace(/^"|"$/g, ""));
+
+const txtRecords = async (name) =>
+  ((await dnsQuery(name, "TXT"))?.Answer || []).map((a) => String(a.data || "").replace(/^"|"$/g, ""));
 
 export async function onRequestGet({ request }) {
   let raw = (new URL(request.url).searchParams.get("url") || "").trim();
   if (!raw) return Response.json({ error: "Enter a domain like example.com." }, { status: 400 });
   if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+
   let u;
   try { u = new URL(raw); } catch { return Response.json({ error: "Invalid domain format." }, { status: 400 }); }
   if (!["http:", "https:"].includes(u.protocol) || isPrivate(u.hostname) || !u.hostname.includes(".")) {
     return Response.json({ error: "Enter a valid public domain." }, { status: 400 });
   }
+
   const domain = u.hostname.toLowerCase();
-  const [aRec, aaaaRec] = await Promise.all([dnsQuery(domain, "A").catch(() => null), dnsQuery(domain, "AAAA").catch(() => null)]);
-  if (aRec?.Status === 3 || !((aRec?.Answer || []).length || (aaaaRec?.Answer || []).length)) {
+  const [aRec, aaaaRec] = await Promise.all([
+    dnsQuery(domain, "A").catch(() => null),
+    dnsQuery(domain, "AAAA").catch(() => null)
+  ]);
+  const hasDns = Boolean((aRec?.Answer || []).length || (aaaaRec?.Answer || []).length);
+  if (aRec?.Status === 3 || (aRec !== null && aaaaRec !== null && !hasDns)) {
     return Response.json({ error: domain + " has no active DNS address." }, { status: 404 });
   }
-  const checks = [], t0 = Date.now();
+
+  const checks = [];
+  const t0 = Date.now();
   let res;
-  try { res = await fetchTimed("https://" + domain + "/", { method: "GET", redirect: "follow" }); }
-  catch { return Response.json({ error: "Could not reach https://" + domain + " within 5 seconds." }, { status: 502 }); }
+  try {
+    res = await fetchTimed("https://" + domain + "/", { method: "GET", redirect: "follow" });
+  } catch {
+    return Response.json({ error: "Could not reach https://" + domain + " within 5 seconds." }, { status: 502 });
+  }
   const ms = Date.now() - t0;
-  if (res.status === 530) return Response.json({ error: domain + " returned HTTP 530 (no live origin)." }, { status: 502 });
-  checks.push({ name: "HTTPS & speed", status: res.url.startsWith("https://") && res.status < 500 ? "pass" : "fail", detail: "HTTP " + res.status + " in " + ms + " ms" });
+  if (res.status === 530) {
+    return Response.json({ error: domain + " returned HTTP 530 (no live origin)." }, { status: 502 });
+  }
+
+  checks.push({
+    name: "HTTPS & speed",
+    status: res.url.startsWith("https://") && res.status < 500 ? "pass" : "fail",
+    detail: "HTTP " + res.status + " in " + ms + " ms"
+  });
+
   try {
     const httpRes = await fetchTimed("http://" + domain + "/", { method: "HEAD", redirect: "manual" }, 3000);
     const loc = httpRes.headers.get("location") || "";
     const okH = [301, 302, 307, 308].includes(httpRes.status) && loc.toLowerCase().startsWith("https://");
-    checks.push({ name: "HTTP to HTTPS redirect", status: okH ? "pass" : "fail", detail: okH ? "Redirects (" + httpRes.status + ") to HTTPS." : "HTTP status " + httpRes.status + " did not redirect to HTTPS." });
-  } catch { checks.push({ name: "HTTP to HTTPS redirect", status: "manual", detail: "Port 80 did not respond within 3 seconds." }); }
-  const hd = res.headers, hsts = hd.get("strict-transport-security"), csp = hd.get("content-security-policy"), ns = hd.get("x-content-type-options"), xfo = hd.get("x-frame-options"), refp = hd.get("referrer-policy"), perm = hd.get("permissions-policy"), powered = hd.get("x-powered-by"), cookie = hd.get("set-cookie");
+    checks.push({
+      name: "HTTP to HTTPS redirect",
+      status: okH ? "pass" : "fail",
+      detail: okH ? "Redirects (" + httpRes.status + ") to HTTPS." : "HTTP status " + httpRes.status + " did not redirect to HTTPS."
+    });
+  } catch {
+    checks.push({ name: "HTTP to HTTPS redirect", status: "manual", detail: "Port 80 did not respond within 3 seconds." });
+  }
+
+  const hd = res.headers;
+  const hsts = hd.get("strict-transport-security");
+  const csp = hd.get("content-security-policy");
+  const ns = hd.get("x-content-type-options");
+  const xfo = hd.get("x-frame-options");
+  const refp = hd.get("referrer-policy");
+  const perm = hd.get("permissions-policy");
+  const powered = hd.get("x-powered-by");
+  const cookie = hd.get("set-cookie");
+
   checks.push({ name: "HSTS", status: hsts ? "pass" : "fail", detail: hsts || "Missing Strict-Transport-Security." });
   checks.push({ name: "Content-Security-Policy (CSP)", status: csp ? "pass" : "fail", detail: csp ? "Policy active." : "Missing CSP header." });
   checks.push({ name: "X-Content-Type-Options", status: ns?.toLowerCase().includes("nosniff") ? "pass" : "fail", detail: ns || "Missing nosniff." });
-  checks.push({ name: "Clickjacking header", status: xfo || (csp && csp.includes("frame-ancestors")) ? "pass" : "fail", detail: xfo || (csp?.includes("frame-ancestors") ? "Protected via CSP frame-ancestors." : "Missing X-Frame-Options or frame-ancestors.") });
+  checks.push({
+    name: "Clickjacking header",
+    status: xfo || (csp && csp.includes("frame-ancestors")) ? "pass" : "fail",
+    detail: xfo || (csp?.includes("frame-ancestors") ? "Protected via CSP frame-ancestors." : "Missing X-Frame-Options or frame-ancestors.")
+  });
   checks.push({ name: "Referrer-Policy", status: refp ? "pass" : "fail", detail: refp || "Missing Referrer-Policy." });
   checks.push({ name: "Permissions-Policy", status: perm ? "pass" : "fail", detail: perm ? "Device feature limits set." : "Missing Permissions-Policy." });
   checks.push({ name: "Server stack header", status: powered ? "fail" : "pass", detail: powered ? "Exposes X-Powered-By: " + powered : "No X-Powered-By leak detected." });
+
   if (cookie) {
     const safeC = /secure/i.test(cookie) && /httponly/i.test(cookie);
-    checks.push({ name: "Session cookie flags", status: safeC ? "pass" : "fail", detail: safeC ? "Secure and HttpOnly flags present." : "Cookie missing Secure or HttpOnly flag." });
+    checks.push({
+      name: "Session cookie flags",
+      status: safeC ? "pass" : "fail",
+      detail: safeC ? "Secure and HttpOnly flags present." : "Cookie missing Secure or HttpOnly flag."
+    });
   }
+
   try {
-    const [rootTxt, dmTxt, caa] = await Promise.all([txtRecords(domain), txtRecords("_dmarc." + domain), dnsQuery(domain, "CAA").catch(() => null)]);
-    checks.push({ name: "SPF record", status: rootTxt.some((x) => x.toLowerCase().startsWith("v=spf1")) ? "pass" : "fail", detail: rootTxt.some((x) => x.toLowerCase().startsWith("v=spf1")) ? "Found." : "Missing v=spf1." });
-    checks.push({ name: "DMARC record", status: dmTxt.some((x) => x.toLowerCase().startsWith("v=dmarc1")) ? "pass" : "fail", detail: dmTxt.some((x) => x.toLowerCase().startsWith("v=dmarc1")) ? "Found." : "Missing v=dmarc1." });
-    checks.push({ name: "DNS CAA lock", status: Boolean((caa?.Answer || []).length) ? "pass" : "fail", detail: Boolean((caa?.Answer || []).length) ? "Certificate issuers restricted." : "No CAA record restricting SSL issuers." });
-  } catch { checks.push({ name: "DNS records (SPF/DMARC/CAA)", status: "manual", detail: "DNS lookup timed out." }); }
+    const [rootTxt, dmTxt, caa] = await Promise.all([
+      txtRecords(domain),
+      txtRecords("_dmarc." + domain),
+      dnsQuery(domain, "CAA").catch(() => null)
+    ]);
+    const hasSpf = rootTxt.some((x) => x.toLowerCase().startsWith("v=spf1"));
+    const hasDm = dmTxt.some((x) => x.toLowerCase().startsWith("v=dmarc1"));
+    const hasCaa = Boolean((caa?.Answer || []).length);
+    checks.push({ name: "SPF record", status: hasSpf ? "pass" : "fail", detail: hasSpf ? "Found." : "Missing v=spf1." });
+    checks.push({ name: "DMARC record", status: hasDm ? "pass" : "fail", detail: hasDm ? "Found." : "Missing v=dmarc1." });
+    checks.push({ name: "DNS CAA lock", status: hasCaa ? "pass" : "fail", detail: hasCaa ? "Certificate issuers restricted." : "No CAA record restricting SSL issuers." });
+  } catch {
+    checks.push({ name: "DNS records (SPF/DMARC/CAA)", status: "manual", detail: "DNS lookup timed out." });
+  }
+
   const exposed = [];
   for (const p of ["/.env", "/.git/config", "/wp-config.php.bak"]) {
-    try { const c = await fetchTimed("https://" + domain + p, { method: "HEAD", redirect: "manual" }, 2500); if (c.status === 200) exposed.push(p); } catch {}
+    try {
+      const c = await fetchTimed("https://" + domain + p, { method: "HEAD", redirect: "manual" }, 2500);
+      if (c.status === 200) exposed.push(p);
+    } catch {}
   }
-  checks.push({ name: "Sensitive public files", status: exposed.length ? "fail" : "pass", detail: exposed.length ? "Returned HTTP 200: " + exposed.join(", ") : "Checked /.env, /.git/config, /wp-config.php.bak — none exposed." });
+  checks.push({
+    name: "Sensitive public files",
+    status: exposed.length ? "fail" : "pass",
+    detail: exposed.length ? "Returned HTTP 200: " + exposed.join(", ") : "Checked /.env, /.git/config, /wp-config.php.bak — none exposed."
+  });
+
   try {
     const s = await fetchTimed("https://" + domain + "/.well-known/security.txt", { method: "HEAD", redirect: "follow" }, 2500);
-    checks.push({ name: "security.txt disclosure file", status: s.status === 200 ? "pass" : "fail", detail: s.status === 200 ? "Found at /.well-known/security.txt." : "Missing /.well-known/security.txt contact file." });
-  } catch { checks.push({ name: "security.txt disclosure file", status: "manual", detail: "Could not check /.well-known/security.txt." }); }
-  checks.push({ name: "Logged-in flows & business logic", status: "manual", detail: "Requires written permission and human review." });
+    checks.push({
+      name: "security.txt disclosure file",
+      status: s.status === 200 ? "pass" : "fail",
+      detail: s.status === 200 ? "Found at /.well-known/security.txt." : "Missing /.well-known/security.txt contact file."
+    });
+  } catch {
+    checks.push({ name: "security.txt disclosure file", status: "manual", detail: "Could not check /.well-known/security.txt." });
+  }
+
+  checks.push({
+    name: "Logged-in flows & business logic",
+    status: "manual",
+    detail: "Requires written permission and human review."
+  });
+
   return Response.json({ domain, checks });
 }
