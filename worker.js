@@ -1,5 +1,11 @@
 import { onRequestGet } from "./functions/api/scan.js";
 
+const PAY_LINKS = {
+  "149": "PASTE_149_PAYSTACK_URL_HERE",
+  "350": "PASTE_350_PAYSTACK_URL_HERE",
+  "130": "PASTE_130_PAYSTACK_URL_HERE"
+};
+
 const PRICING_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,23 +32,22 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 <main class="wrap">
 <div class="card">
 <h1 style="margin:0;font-size:24px">Turn findings into verified fixes</h1>
-<p id="sub" style="margin:6px 0 0;color:#525A68;font-size:14px">Pick a scope for authorized manual review and patch verification.</p>
+<p id="sub" style="margin:6px 0 0;color:#525A68;font-size:14px">Pay securely via Card, Bank Transfer, Mobile Money, Apple Pay, or Google Pay.</p>
 <div class="tiers">
-<div class="tier"><b>48-Hr Fix &amp; Security Report</b><div class="pr">$149</div><small>Copy-paste header, DNS, and cookie patches plus re-scan proof.</small><a class="btn alt pick" data-p="48-Hr Fix & Security Report ($149)" href="#">Select</a></div>
-<div class="tier"><b>Full Web &amp; API Audit</b><div class="pr">$350</div><small>Logged-in flow testing, role permissions, API endpoints, and report.</small><a class="btn red pick" data-p="Full Web & API Audit ($350)" href="#">Select</a></div>
-<div class="tier"><b>Dedicated 10-Hr QA Pilot</b><div class="pr">$130</div><small>Manual bug hunts across checkout, mobile views, and AI outputs.</small><a class="btn alt pick" data-p="Dedicated 10-Hr QA Pilot ($130)" href="#">Select</a></div>
+<div class="tier"><b>48-Hr Fix &amp; Security Report</b><div class="pr">$149</div><small>Copy-paste header, DNS, and cookie patches plus re-scan proof.</small><a class="btn red" href="/pay/149">Select</a></div>
+<div class="tier"><b>Full Web &amp; API Audit</b><div class="pr">$350</div><small>Logged-in flow testing, role permissions, API endpoints, and report.</small><a class="btn red" href="/pay/350">Select</a></div>
+<div class="tier"><b>Dedicated 10-Hr QA Pilot</b><div class="pr">$130</div><small>Manual bug hunts across checkout, mobile views, and AI outputs.</small><a class="btn red" href="/pay/130">Select</a></div>
 </div>
 </div>
 </main>
 <script>
-const EMAIL = "peter.stederx@gmail.com";
 const dom = new URLSearchParams(window.location.search).get("domain") || "";
-if (dom) document.getElementById("sub").textContent = "Selected domain: " + dom;
-document.querySelectorAll(".pick").forEach((a) => {
-  const pkg = a.getAttribute("data-p");
-  const body = "Hi StederX,\\n\\nPackage: " + pkg + "\\nDomain: " + (dom || "Not specified yet") + "\\n\\nPlease share next steps.";
-  a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("StederX - " + pkg) + "&body=" + encodeURIComponent(body);
-});
+if (dom) {
+  document.getElementById("sub").textContent = "Selected domain: " + dom;
+  document.querySelectorAll("a[href^='/pay/']").forEach((a) => {
+    a.href = a.getAttribute("href") + "?domain=" + encodeURIComponent(dom);
+  });
+}
 </script>
 </body>
 </html>`;
@@ -52,6 +57,14 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/scan") {
       return onRequestGet({ request });
+    }
+    if (url.pathname.startsWith("/pay/")) {
+      const id = url.pathname.replace("/pay/", "");
+      const target = PAY_LINKS[id];
+      if (target && target.startsWith("https://")) {
+        return Response.redirect(target, 302);
+      }
+      return Response.redirect(new URL("/pricing", url.origin).toString(), 302);
     }
     if (url.pathname === "/pricing" || url.pathname === "/pricing.html") {
       return new Response(PRICING_HTML, {
