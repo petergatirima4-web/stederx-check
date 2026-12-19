@@ -4,45 +4,66 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StederX — Public Website Security & Readiness Check</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F4F6F5;color:#121916;line-height:1.5}
-.w{max-width:740px;margin:0 auto;padding:18px 16px 44px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
-.logo{width:34px;height:34px;border-radius:9px;background:#121916;color:#fff;display:grid;place-items:center;font-size:16px}
-.tag{font-size:12px;font-weight:600;background:#E6F4EE;color:#0F6E56;padding:5px 10px;border-radius:99px}
-h1{font-size:26px;line-height:1.2;margin:0 0 8px}.sub{color:#52605A;font-size:14px;margin:0 0 16px}
-.c{background:#fff;border:1px solid #DFE6E2;border-radius:14px;padding:16px;margin-bottom:14px}
-input,select,textarea,button{width:100%;padding:12px;border:1px solid #D5DFDA;border-radius:10px;font-size:15px;margin-top:8px;background:#fff;color:#121916}
-button{border:0;background:#0F6E56;color:#fff;font-weight:600;cursor:pointer}button.s{background:#E6F4EE;color:#0F6E56}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1;min-width:130px;margin-top:0}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{width:auto;margin:0;padding:5px 10px;font-size:12px;background:#EEF2F0;color:#26332D;border-radius:99px}
-.r{border:1px solid #DFE6E2;border-radius:10px;padding:12px;margin-top:8px}.h{display:none}
-.fix{margin-top:6px;padding:8px 10px;border-radius:8px;background:#F7F9F8;font-size:12px;color:#2E3B35;font-family:ui-monospace,monospace;word-break:break-word}
-.b{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;text-transform:uppercase}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
+header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#181B20;font-weight:800;font-size:21px;letter-spacing:-.02em}
+nav{display:flex;gap:14px;align-items:center;font-size:14px;font-weight:600}
+nav a{color:#4B5260;text-decoration:none}nav a.cta{background:#DE3723;color:#fff;padding:8px 14px;border-radius:8px}
+.hero{min-height:76vh;background:radial-gradient(circle at 50% 0%,#FFF1EE 0%,#FFFFFF 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 16px 52px;border-bottom:1px solid #E5E8EE}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:0 0 12px;max-width:760px;letter-spacing:-.025em}
+.hero p{color:#525A68;font-size:16px;margin:0 0 28px;max-width:600px}
+.bar{width:100%;max-width:860px;background:#fff;border:2px solid #D2D7E0;border-radius:12px;padding:6px;display:flex;gap:8px;box-shadow:0 14px 36px rgba(24,27,32,.09)}
+.bar:focus-within{border-color:#DE3723}
+.bar input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:15px 16px;background:transparent;color:#181B20}
+.bar button{border:0;background:#DE3723;color:#fff;font-size:16px;font-weight:700;padding:15px 28px;border-radius:8px;cursor:pointer;white-space:nowrap}
+@media(max-width:560px){.bar{flex-direction:column}.bar button{width:100%}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.chip{border:1px solid #DCE0E8;background:#fff;color:#3E4552;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.wrap{max-width:860px;margin:28px auto 52px;padding:0 16px}
+.card{background:#fff;border:1px solid #E2E6EE;border-radius:14px;padding:20px;margin-bottom:18px}
+.h{display:none}
+.r{border:1px solid #E5E8EE;border-radius:10px;padding:12px;margin-top:10px}
+.fix{margin-top:6px;padding:8px 10px;border-radius:8px;background:#F6F7F9;font-size:12px;font-family:ui-monospace,monospace;word-break:break-word}
+.b{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;text-transform:uppercase}
 .pass{background:#E6F4EE;color:#0F6E56}.fail{background:#FEF3F2;color:#B42318}.manual{background:#FFF7ED;color:#9A3412}
-.score{font-size:28px;font-weight:800;color:#0F6E56}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1;min-width:140px}
+.btn{border:0;border-radius:8px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}
+.btn.alt{background:#F0F2F6;color:#181B20}.btn.red{background:#DE3723;color:#fff}
+.f input,.f select,.f textarea{width:100%;padding:12px;border:1px solid #D5DBE5;border-radius:8px;font-size:15px;margin-top:8px}
 </style>
 </head>
-<body><div class="w">
-<div class="top"><div class="brand"><div class="logo">S</div><span>StederX</span></div><span class="tag">For Startups &amp; Companies</span></div>
-<h1>Check any public website in seconds.</h1>
-<p class="sub">Instant read-only check of HTTPS, browser security headers, SPF/DMARC email protection, and exposed config files—with copy-paste fixes for startups, agencies, and enterprise teams.</p>
-<div class="c">
-<form id="sf"><input id="u" placeholder="Enter domain (e.g. company.com)" required><button id="sb">Run StederX Check</button></form>
+<body>
+<header>
+<a class="brand" href="#">
+<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#181B20"/><path d="M24 11H14.5C12.6 11 11 12.6 11 14.5C11 16.4 12.6 18 14.5 18H21.5C23.4 18 25 19.6 25 21.5C25 23.4 23.4 25 21.5 25H12" stroke="#DE3723" stroke-width="3.2" stroke-linecap="round"/><circle cx="25" cy="11" r="2.2" fill="#FF8A3D"/></svg>
+<span>StederX</span>
+</a>
+<nav><a href="#audit">Audit</a><a class="cta" href="#book">Book Review</a></nav>
+</header>
+<section class="hero">
+<h1>Check any company website before your users do.</h1>
+<p>Instant read-only check for HTTPS, browser security headers, SPF/DMARC email records, and exposed config paths—built for startups, agencies, and companies.</p>
+<form id="sf" class="bar">
+<input id="u" placeholder="Enter your domain name (e.g. company.com)" autocomplete="off" required>
+<button id="sb" type="submit">Scan Website</button>
+</form>
 <div id="hist" class="chips"></div>
+</section>
+<main class="wrap">
+<div id="rc" class="card h">
+<div id="audit" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div><div id="rt" style="font-weight:800;font-size:18px"></div><div id="rs" style="font-size:13px;color:#525A68"></div></div>
+<div id="sc" style="font-size:30px;font-weight:800;color:#DE3723"></div>
 </div>
-<div id="rc" class="c h">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-<div><div id="rt" style="font-weight:700;font-size:16px"></div><div id="rs" style="font-size:13px;color:#52605A"></div></div>
-<div id="sc" class="score"></div>
-</div>
-<div class="row"><button id="cpR" type="button" class="s">Copy report</button><button id="dlR" type="button" class="s">Download .txt</button></div>
+<div class="row"><button id="cpR" type="button" class="btn alt">Copy report</button><button id="dlR" type="button" class="btn alt">Download .txt</button></div>
 <div id="rl"></div>
 </div>
-<div class="c">
-<h3 style="margin:0 0 4px">Book StederX Human Review &amp; QA</h3>
-<p class="sub" style="margin-bottom:6px">Built for startups, SMEs, and established companies. Authorized testing behind logins, API checks, AI output review, and ready-to-deploy fixes.</p>
+<div id="book" class="card f">
+<h2 style="margin:0 0 6px;font-size:20px">StederX Human Review &amp; QA</h2>
+<p style="margin:0 0 8px;color:#525A68;font-size:14px">For startups, SMEs, and established companies. Authorized testing behind logins, API checks, AI output checks, and ready-to-paste fixes.</p>
 <form id="of">
-<input id="co" placeholder="Company or team name" required>
+<input id="co" placeholder="Company or organization name" required>
 <input id="em" type="email" placeholder="Work email" required>
 <select id="pk">
 <option>48-Hr Fix & Security Report ($149)</option>
@@ -50,23 +71,25 @@ button{border:0;background:#0F6E56;color:#fff;font-weight:600;cursor:pointer}but
 <option>Dedicated 10-Hr QA Pilot ($130)</option>
 <option>Monthly Company QA Retainer (Custom quote)</option>
 </select>
-<textarea id="nt" rows="3" placeholder="Pages, staging links, or priorities for StederX to review"></textarea>
-<button>Prepare StederX Brief</button>
+<textarea id="nt" rows="3" placeholder="Pages, staging links, or priorities to review"></textarea>
+<button class="btn red" style="width:100%;margin-top:10px">Prepare StederX Brief</button>
 </form>
 <div id="oc" class="h r">
 <pre id="pv" style="white-space:pre-wrap;margin:0;font-size:13px"></pre>
-<div class="row"><button id="cb" type="button" class="s">Copy brief</button><a id="ml" style="text-align:center;padding:12px;border-radius:10px;background:#0F6E56;color:#fff;text-decoration:none;font-weight:600;font-size:14px">Email peter.stederx@gmail.com</a></div>
-</div></div></div>
+<div class="row"><button id="cb" type="button" class="btn alt">Copy brief</button><a id="ml" class="btn red">Email peter.stederx@gmail.com</a></div>
+</div>
+</div>
+</main>
 <script>
 const EMAIL="peter.stederx@gmail.com",g=id=>document.getElementById(id);let last=null,rep="";
 const FIX={
-"HTTPS":"Redirect all HTTP traffic to HTTPS (301) with a valid TLS certificate.",
+"HTTPS":"Redirect HTTP to HTTPS (301) with a valid TLS certificate.",
 "HSTS":"Add header: Strict-Transport-Security: max-age=31536000; includeSubDomains",
 "X-Content-Type-Options":"Add header: X-Content-Type-Options: nosniff",
 "Clickjacking header":"Add header: X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors 'self')",
-"SPF record":"Add root TXT DNS record: v=spf1 include:_https://google.com ~all (adjust for your mail sender)",
+"SPF record":"Add root TXT DNS record: v=spf1 include:_https://google.com ~all (match your mail provider)",
 "DMARC record":"Add _dmarc TXT DNS record: v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com",
-"Config paths (/.env, /.git/config)":"Block dotfiles at the web server and rotate any exposed keys immediately."
+"Config paths (/.env, /.git/config)":"Block dotfiles on the server and rotate exposed credentials immediately."
 };
 function showHist(){const h=JSON.parse(localStorage.getItem("sx_h")||"[]");
 g("hist").innerHTML=h.map(d=>`<button type="button" class="chip" onclick="g('u').value='${d}';g('sf').requestSubmit()">${d}</button>`).join("");}
@@ -82,11 +105,12 @@ const pct=auto.length?Math.round(ok/auto.length*100):0;
 g("rc").classList.remove("h");g("rt").textContent="StederX Report: "+d.domain;
 g("rs").textContent=`${ok} passed · ${fl} need fix · ${d.checks.length-auto.length} manual review`;
 g("sc").textContent=pct+"/100";
-rep=`StederX Public Website Check — ${d.domain}\nScore: ${pct}/100 (${ok} passed, ${fl} need fix)\n\n`+
+rep=`StederX Website Check — ${d.domain}\nScore: ${pct}/100 (${ok} passed, ${fl} need fix)\n\n`+
 d.checks.map(x=>`[${x.status.toUpperCase()}] ${x.name}: ${x.detail}`+(x.status==="fail"&&FIX[x.name]?`\n  Fix: ${FIX[x.name]}`:"")).join("\n");
-g("rl").innerHTML=d.checks.map(x=>`<div class="r"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.name}</b><span class="b ${x.status}">${x.status}</span></div><div style="font-size:13px;color:#52605A;margin-top:4px">${x.detail}</div>${x.status==="fail"&&FIX[x.name]?`<div class="fix">Fix: ${FIX[x.name]}</div>`:""}</div>`).join("");
+g("rl").innerHTML=d.checks.map(x=>`<div class="r"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.name}</b><span class="b ${x.status}">${x.status}</span></div><div style="font-size:13px;color:#525A68;margin-top:4px">${x.detail}</div>${x.status==="fail"&&FIX[x.name]?`<div class="fix">Fix: ${FIX[x.name]}</div>`:""}</div>`).join("");
+g("rc").scrollIntoView({behavior:"smooth"});
 }catch(err){g("rc").classList.remove("h");g("rt").textContent="Scan error";g("rs").textContent=err.message;g("sc").textContent="--";g("rl").innerHTML="";}
-g("sb").disabled=false;g("sb").textContent="Run StederX Check";};
+g("sb").disabled=false;g("sb").textContent="Scan Website";};
 g("cpR").onclick=async()=>{if(!rep)return;await navigator.clipboard.writeText(rep);g("cpR").textContent="Copied";setTimeout(()=>g("cpR").textContent="Copy report",1500);};
 g("dlR").onclick=()=>{if(!rep)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rep],{type:"text/plain"}));a.download=`stederx-${last.domain}.txt`;a.click();};
 g("of").onsubmit=e=>{e.preventDefault();const dom=last?last.domain:(g("u").value.trim()||"Not scanned");
