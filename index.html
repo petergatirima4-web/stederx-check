@@ -28,8 +28,6 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
 .tier{border:1px solid #E5E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}.tier b{font-size:15px}.tier .pr{color:#DE3723;font-weight:800;font-size:18px}.tier small{color:#525A68;font-size:13px}
 .btn{border:0;border-radius:8px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}.btn.alt{background:#F0F2F6;color:#181B20}.btn.red{background:#DE3723;color:#fff}
-.f input,.f select,.f textarea{width:100%;padding:12px;border:1px solid #D5DBE5;border-radius:8px;font-size:15px;margin-top:8px}
-pre.brief{background:#F6F7F9;border:1px solid #E2E6EE;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:12px 0 0}
 #fab{position:fixed;right:16px;bottom:16px;z-index:35;background:#181B20;color:#fff;border:2px solid #DE3723;border-radius:99px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 12px 28px rgba(18,21,27,.28);display:flex;align-items:center;gap:8px}
 #bot{position:fixed;right:16px;bottom:72px;width:min(340px,calc(100vw - 32px));max-height:70vh;background:#fff;border:1px solid #D5DBE5;border-radius:16px;box-shadow:0 18px 44px rgba(18,21,27,.22);z-index:36;display:none;flex-direction:column;overflow:hidden}
 #bot.on{display:flex}
@@ -55,7 +53,7 @@ pre.brief{background:#F6F7F9;border:1px solid #E2E6EE;border-radius:10px;padding
 <a href="#sf"><span>Run Website Scan</span><span>&rarr;</span></a>
 <a href="#audit"><span>Latest Scan Report</span><span>&rarr;</span></a>
 <a href="#plans"><span>Packages &amp; Pricing</span><span>&rarr;</span></a>
-<a href="#book" class="hot"><span>Book Human Review</span><span>&rarr;</span></a>
+<a href="#book" class="hot"><span>How It Works</span><span>&rarr;</span></a>
 <div style="margin-top:auto;font-size:12px;color:#9BA3B4;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)">Direct desk: peter.stederx@gmail.com<br>Authorized testing only.</div>
 </nav>
 <section class="hero">
@@ -79,28 +77,17 @@ pre.brief{background:#F6F7F9;border:1px solid #E2E6EE;border-radius:10px;padding
 <div class="tier"><b>Dedicated 10-Hr QA Pilot</b><div class="pr">$130</div><small>Manual bug hunts across checkout, mobile views, and AI outputs.</small><button type="button" class="btn alt pick" data-p="Dedicated 10-Hr QA Pilot ($130)">Select</button></div>
 </div>
 </div>
-<div id="book" class="card f">
-<h2 style="margin:0 0 6px;font-size:20px">StederX Human Review &amp; QA</h2>
-<p style="margin:0 0 8px;color:#525A68;font-size:14px">Authorized testing behind logins, API checks, AI output checks, and ready-to-paste fixes.</p>
-<form id="of">
-<input id="co" placeholder="Name or organization" required>
-<input id="em" type="email" placeholder="Work email" required>
-<select id="pk">
-<option>48-Hr Fix & Security Report ($149)</option>
-<option>Full Web & API Audit ($350)</option>
-<option>Dedicated 10-Hr QA Pilot ($130)</option>
-<option>Monthly QA Retainer (Custom quote)</option>
-</select>
-<textarea id="nt" rows="3" placeholder="Pages, staging links, or priorities to review"></textarea>
-<button type="submit" class="btn red" style="width:100%;margin-top:10px">Prepare StederX Brief</button>
-</form>
-<div id="oc" class="h">
-<pre id="pv" class="brief"></pre>
+<div id="book" class="card">
+<h2 style="margin:0 0 6px;font-size:20px">How it works</h2>
+<p style="margin:0 0 12px;color:#525A68;font-size:14px">No long forms. Pick a package above or message the desk directly with your domain.</p>
+<div class="r"><b>1. Confirm scope &amp; permission</b><div style="font-size:13px;color:#525A68">Share the public domain or staging link you own or have written permission to test.</div></div>
+<div class="r"><b>2. Manual testing &amp; exact patches</b><div style="font-size:13px;color:#525A68">We test headers, DNS, auth flows, and edge cases, then send copy-paste fixes.</div></div>
+<div class="r"><b>3. Re-scan verification</b><div style="font-size:13px;color:#525A68">Once applied, we re-run checks and deliver a clean sign-off summary.</div></div>
 <div class="row">
-<button id="cb" type="button" class="btn alt">Copy brief</button>
-<a id="ml" class="btn" href="mailto:peter.stederx@gmail.com">Email peter.stederx@gmail.com</a>
+<a id="directMail" class="btn red" href="mailto:peter.stederx@gmail.com">Email peter.stederx@gmail.com</a>
+<button id="copyEmail" type="button" class="btn alt">Copy email</button>
 </div>
-</div>
+<div style="font-size:12px;color:#525A68;margin-top:10px">Typical reply within 1 business day · Authorized testing only.</div>
 </div>
 </main>
 <button id="fab" type="button">Ask StederX</button>
@@ -132,16 +119,38 @@ g("drawer").querySelectorAll("a").forEach((a) => {
   a.onclick = () => setMenu(false);
 });
 
+function mailHref(pkg) {
+  const dom = last ? last.domain : (g("u").value.trim() || "Not scanned yet");
+  const body =
+    "Hi StederX,\n\n" +
+    "Package: " + (pkg || "General review") + "\n" +
+    "Domain: " + dom + "\n\n" +
+    (rep || "Attach or paste scan details here.");
+  return "mailto:" + EMAIL +
+    "?subject=" + encodeURIComponent("StederX Review - " + dom) +
+    "&body=" + encodeURIComponent(body);
+}
+
 document.querySelectorAll(".pick").forEach((b) => {
   b.onclick = () => {
-    g("pk").value = b.getAttribute("data-p");
+    const pkg = b.getAttribute("data-p");
+    const href = mailHref(pkg);
+    g("directMail").href = href;
+    g("directMail").textContent = "Email for " + pkg.split(" (")[0];
     g("book").scrollIntoView({ behavior: "smooth" });
+    window.location.href = href;
   };
 });
 
+g("copyEmail").onclick = async () => {
+  await navigator.clipboard.writeText(EMAIL);
+  g("copyEmail").textContent = "Copied email";
+  setTimeout(() => { g("copyEmail").textContent = "Copy email"; }, 1500);
+};
+
 const FIX = {
   "HTTPS & speed": "Redirect HTTP to HTTPS (301) and optimize slow server responses.",
-  "HTTP to HTTPS redirect": "Return HTTP 301 from port 80 to yourdomain.com.",
+  "HTTP to HTTPS redirect": "Return HTTP 301 from port 80 to https://yourdomain.com.",
   "HSTS": "Strict-Transport-Security: max-age=31536000; includeSubDomains",
   "Content-Security-Policy (CSP)": "Content-Security-Policy: default-src 'self'",
   "X-Content-Type-Options": "X-Content-Type-Options: nosniff",
@@ -181,12 +190,12 @@ function botReply(raw) {
   }
   if (q.includes("price") || q.includes("cost") || q.includes("plan") || q.includes("pricing")) {
     g("plans").scrollIntoView({ behavior: "smooth" });
-    return "48-Hr Fix & Security Report is $149, Dedicated 10-Hr QA Pilot is $130, and Full Web & API Audit is $350. Tap Select on any card to pre-fill the form.";
+    return "48-Hr Fix & Security Report is $149, Dedicated 10-Hr QA Pilot is $130, and Full Web & API Audit is $350. Tap Select on any card to email us with your domain attached.";
   }
   if (q.includes("book") || q.includes("hire") || q.includes("contact") || q.includes("email")) {
-    if (last) g("nt").value = "Follow up on " + last.domain + " findings.";
+    g("directMail").href = mailHref("48-Hr Fix & Security Report ($149)");
     g("book").scrollIntoView({ behavior: "smooth" });
-    return "Opened the booking form and attached your latest scanned domain if available. Fill your name and email to generate the brief for " + EMAIL + ".";
+    return "Scrolled to direct booking. Tap the red email button to send your latest scan to " + EMAIL + ", or tap Copy email.";
   }
   if (q.includes("fail") || q.includes("explain") || q.includes("fix") || q.includes("report")) {
     if (!last) return "Run a domain scan above first and I will break down every failed check for you.";
@@ -195,7 +204,7 @@ function botReply(raw) {
     if (!fails.length) return last.domain + " passed all automated checks. A manual review ($350) covers logged-in flows and APIs.";
     return last.domain + " flagged " + fails.length + " item(s): " + fails.map((x) => x.name).join(", ") + ". Our $149 48-Hr Fix Report covers exact patches and re-testing.";
   }
-  return "I can explain failed checks from your scan, compare packages ($130-$350), jump to the scanner, or pre-fill your booking brief.";
+  return "I can explain failed checks from your scan, compare packages ($130-$350), jump to the scanner, or open direct email booking.";
 }
 
 say("Need help turning a scan into fixes? Ask what failed, compare packages, or tell me where to jump.", "bot");
@@ -264,6 +273,7 @@ g("sf").onsubmit = async (e) => {
     });
     rep = ln.join("\n");
     g("rl").innerHTML = ch;
+    g("directMail").href = mailHref("48-Hr Fix & Security Report ($149)");
     g("rc").scrollIntoView({ behavior: "smooth" });
   } catch (err) {
     last = null;
@@ -292,29 +302,6 @@ g("dlR").onclick = () => {
   a.href = URL.createObjectURL(new Blob([rep], { type: "text/plain" }));
   a.download = "stederx-" + last.domain + ".txt";
   a.click();
-};
-g("cb").onclick = async () => {
-  await navigator.clipboard.writeText(g("pv").textContent);
-  g("cb").textContent = "Copied";
-  setTimeout(() => { g("cb").textContent = "Copy brief"; }, 1500);
-};
-g("of").onsubmit = (e) => {
-  e.preventDefault();
-  const dom = last ? last.domain : (g("u").value.trim() || "Not scanned");
-  const co = g("co").value.trim();
-  const txt =
-    "StederX Service Request\nFrom: " + co +
-    "\nEmail: " + g("em").value.trim() +
-    "\nDomain: " + dom +
-    "\nPackage: " + g("pk").value +
-    "\nNotes: " + (g("nt").value.trim() || "None") +
-    "\n\n" + (rep || "Run scan above to attach findings.");
-  g("pv").textContent = txt;
-  g("oc").classList.remove("h");
-  g("ml").href =
-    "mailto:" + EMAIL +
-    "?subject=" + encodeURIComponent("StederX Inquiry - " + co + " (" + dom + ")") +
-    "&body=" + encodeURIComponent(txt);
 };
 </script>
 </body>
