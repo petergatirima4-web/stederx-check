@@ -5,23 +5,40 @@
 <title>StederX — Deep Public Website Check</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
-header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#181B20;font-weight:800;font-size:21px;letter-spacing:-.02em}
-.mb{background:#fff;border:1px solid #DCE0E8;border-radius:8px;padding:6px 11px;font-size:20px;line-height:1;cursor:pointer;color:#181B20}
-#drawer{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:none;flex-direction:column;gap:10px;font-weight:600;font-size:15px}
-#drawer a{color:#181B20;text-decoration:none;padding:4px 0}
-.hero{min-height:74vh;background:radial-gradient(circle at 50% 0%,#FFF1EE 0%,#FFFFFF 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 16px 52px;border-bottom:1px solid #E5E8EE}
-.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:0 0 12px;max-width:760px;letter-spacing:-.025em}.hero p{color:#525A68;font-size:16px;margin:0 0 28px;max-width:580px}
+.mb{background:#181B20;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;line-height:1;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(15,18,24,.48);backdrop-filter:blur(3px);z-index:40;display:none}
+.ov.on{display:block}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(310px,84vw);background:#12151B;color:#fff;z-index:50;padding:20px;display:flex;flex-direction:column;gap:8px;transform:translateX(100%);transition:transform .22s ease;box-shadow:-12px 0 36px rgba(0,0,0,.32)}
+#drawer.on{transform:translateX(0)}
+#drawer a{color:#E6E9F0;text-decoration:none;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+#drawer a.hot{background:#DE3723;color:#fff;margin-top:6px}
+.hero{min-height:66vh;background:radial-gradient(circle at 50% 0%,#FFF1EE 0%,#FFFFFF 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 16px 46px;border-bottom:1px solid #E5E8EE}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.12;margin:0 0 12px;max-width:760px;letter-spacing:-.025em}.hero p{color:#525A68;font-size:16px;margin:0 0 26px;max-width:580px}
 .bar{width:100%;max-width:860px;background:#fff;border:2px solid #D2D7E0;border-radius:12px;padding:6px;display:flex;gap:8px;box-shadow:0 14px 36px rgba(24,27,32,.09)}.bar:focus-within{border-color:#DE3723}
-.bar input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:15px 16px;background:transparent;color:#181B20}.bar button{border:0;background:#DE3723;color:#fff;font-size:16px;font-weight:700;padding:15px 28px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.bar input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:14px 16px;background:transparent;color:#181B20}.bar button{border:0;background:#DE3723;color:#fff;font-size:16px;font-weight:700;padding:14px 26px;border-radius:8px;cursor:pointer;white-space:nowrap}
 @media(max-width:560px){.bar{flex-direction:column}.bar button{width:100%}}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}.chip{border:1px solid #DCE0E8;background:#fff;color:#3E4552;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
-.wrap{max-width:860px;margin:28px auto 52px;padding:0 16px}.card{background:#fff;border:1px solid #E2E6EE;border-radius:14px;padding:20px;margin-bottom:18px}.h{display:none}
-.r{border:1px solid #E5E8EE;border-radius:10px;padding:12px;margin-top:10px}.fix{margin-top:6px;padding:8px 10px;border-radius:8px;background:#F6F7F9;font-size:12px;font-family:ui-monospace,monospace;word-break:break-word}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}.chip{border:1px solid #DCE0E8;background:#fff;color:#3E4552;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.wrap{max-width:860px;margin:26px auto 92px;padding:0 16px}.card{background:#fff;border:1px solid #E2E6EE;border-radius:14px;padding:20px;margin-bottom:18px}.h{display:none!important}
+.r{border:1px solid #E5E8EE;border-radius:10px;padding:12px;margin-top:10px}.rt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fix{margin-top:6px;padding:8px 10px;border-radius:8px;background:#F6F7F9;font-size:12px;font-family:ui-monospace,monospace;word-break:break-word}
 .b{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;text-transform:uppercase}.pass{background:#E6F4EE;color:#0F6E56}.fail{background:#FEF3F2;color:#B42318}.manual{background:#FFF7ED;color:#9A3412}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1;min-width:140px}
-.btn{border:0;border-radius:8px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}.btn.alt{background:#F0F2F6;color:#181B20}.btn.red{background:#DE3723;color:#fff}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.tier{border:1px solid #E5E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}.tier b{font-size:15px}.tier .pr{color:#DE3723;font-weight:800;font-size:18px}.tier small{color:#525A68;font-size:13px}
+.btn{border:0;border-radius:8px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}.btn.alt{background:#F0F2F6;color:#181B20}.btn.red{background:#DE3723;color:#fff}
 .f input,.f select,.f textarea{width:100%;padding:12px;border:1px solid #D5DBE5;border-radius:8px;font-size:15px;margin-top:8px}
+pre.brief{background:#F6F7F9;border:1px solid #E2E6EE;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:12px 0 0}
+#fab{position:fixed;right:16px;bottom:16px;z-index:35;background:#181B20;color:#fff;border:2px solid #DE3723;border-radius:99px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 12px 28px rgba(18,21,27,.28);display:flex;align-items:center;gap:8px}
+#bot{position:fixed;right:16px;bottom:72px;width:min(340px,calc(100vw - 32px));max-height:70vh;background:#fff;border:1px solid #D5DBE5;border-radius:16px;box-shadow:0 18px 44px rgba(18,21,27,.22);z-index:36;display:none;flex-direction:column;overflow:hidden}
+#bot.on{display:flex}
+.bh{background:#12151B;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+#bm{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:280px;font-size:13px}
+.msg{padding:9px 11px;border-radius:11px;max-width:90%;white-space:pre-wrap}.msg.bot{background:#F2F4F8;color:#181B20;align-self:flex-start}.msg.me{background:#DE3723;color:#fff;align-self:flex-end}
+#bq{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid #ECEFF4;background:#FAFBFD}
+#bq button{border:1px solid #D5DBE5;background:#fff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:#181B20}
+#bf{display:flex;border-top:1px solid #E5E8EE}#bf input{flex:1;border:0;outline:0;padding:11px 12px;font-size:13px}#bf button{border:0;background:#DE3723;color:#fff;padding:0 14px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -29,7 +46,18 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 <a class="brand" href="#"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#181B20"/><path d="M24 11H14.5C12.6 11 11 12.6 11 14.5C11 16.4 12.6 18 14.5 18H21.5C23.4 18 25 19.6 25 21.5C25 23.4 23.4 25 21.5 25H12" stroke="#DE3723" stroke-width="3.2" stroke-linecap="round"/><circle cx="25" cy="11" r="2.2" fill="#FF8A3D"/></svg><span>StederX</span></a>
 <button id="mb" class="mb" type="button" aria-label="Menu">&#9776;</button>
 </header>
-<nav id="drawer"><a href="#sf">Run Scan</a><a href="#audit">Latest Report</a><a href="#book">Book Review</a></nav>
+<div id="ov" class="ov"></div>
+<nav id="drawer" aria-label="Navigation">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<div><div style="font-weight:800;font-size:18px">StederX</div><div style="font-size:12px;color:#9BA3B4">Public Audit &amp; Human QA</div></div>
+<button id="mx" type="button" style="background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer">&#10005;</button>
+</div>
+<a href="#sf"><span>Run Website Scan</span><span>&rarr;</span></a>
+<a href="#audit"><span>Latest Scan Report</span><span>&rarr;</span></a>
+<a href="#plans"><span>Packages &amp; Pricing</span><span>&rarr;</span></a>
+<a href="#book" class="hot"><span>Book Human Review</span><span>&rarr;</span></a>
+<div style="margin-top:auto;font-size:12px;color:#9BA3B4;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)">Direct desk: peter.stederx@gmail.com<br>Authorized testing only.</div>
+</nav>
 <section class="hero">
 <h1>Inspect any public website in seconds.</h1>
 <p>Deep read-only audit across HTTPS, redirects, security headers, cookies, DNS protection, and exposed files.</p>
@@ -42,31 +70,252 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 <div id="acts" class="row"><button id="cpR" type="button" class="btn alt">Copy report</button><button id="dlR" type="button" class="btn alt">Download .txt</button></div>
 <div id="rl"></div>
 </div>
+<div id="plans" class="card">
+<h2 style="margin:0 0 4px;font-size:20px">Turn findings into verified fixes</h2>
+<p style="margin:0;color:#525A68;font-size:14px">Automated checks only see public headers. Pick a scope for authorized manual review and patch verification.</p>
+<div class="tiers">
+<div class="tier"><b>48-Hr Fix &amp; Security Report</b><div class="pr">$149</div><small>Copy-paste header, DNS, and cookie patches plus re-scan proof.</small><button type="button" class="btn alt pick" data-p="48-Hr Fix & Security Report ($149)">Select</button></div>
+<div class="tier"><b>Full Web &amp; API Audit</b><div class="pr">$350</div><small>Logged-in flow testing, role permissions, API endpoints, and report.</small><button type="button" class="btn red pick" data-p="Full Web & API Audit ($350)">Select</button></div>
+<div class="tier"><b>Dedicated 10-Hr QA Pilot</b><div class="pr">$130</div><small>Manual bug hunts across checkout, mobile views, and AI outputs.</small><button type="button" class="btn alt pick" data-p="Dedicated 10-Hr QA Pilot ($130)">Select</button></div>
+</div>
+</div>
 <div id="book" class="card f">
 <h2 style="margin:0 0 6px;font-size:20px">StederX Human Review &amp; QA</h2>
 <p style="margin:0 0 8px;color:#525A68;font-size:14px">Authorized testing behind logins, API checks, AI output checks, and ready-to-paste fixes.</p>
 <form id="of">
-<input id="co" placeholder="Name or organization" required><input id="em" type="email" placeholder="Work email" required>
-<select id="pk"><option>48-Hr Fix & Security Report ($149)</option><option>Full Web & API Audit ($350)</option><option>Dedicated 10-Hr QA Pilot ($130)</option><option>Monthly QA Retainer (Custom quote)</option></select>
+<input id="co" placeholder="Name or organization" required>
+<input id="em" type="email" placeholder="Work email" required>
+<select id="pk">
+<option>48-Hr Fix & Security Report ($149)</option>
+<option>Full Web & API Audit ($350)</option>
+<option>Dedicated 10-Hr QA Pilot ($130)</option>
+<option>Monthly QA Retainer (Custom quote)</option>
+</select>
 <textarea id="nt" rows="3" placeholder="Pages, staging links, or priorities to review"></textarea>
-<button class="btn red" style="width:100%;margin-top:10px">Prepare StederX Brief</button>
+<button type="submit" class="btn red" style="width:100%;margin-top:10px">Prepare StederX Brief</button>
 </form>
-<div id="oc" class="h r"><pre id="pv" style="white-space:pre-wrap;margin:0;font-size:13px"></pre><div class="row"><button id="cb" type="button" class="btn alt">Copy brief</button><a id="ml" class="btn red">Email peter.stederx@gmail.com</a></div></div>
+<div id="oc" class="h">
+<pre id="pv" class="brief"></pre>
+<div class="row">
+<button id="cb" type="button" class="btn alt">Copy brief</button>
+<a id="ml" class="btn" href="mailto:peter.stederx@gmail.com">Email peter.stederx@gmail.com</a>
+</div>
+</div>
 </div>
 </main>
+<button id="fab" type="button">Ask StederX</button>
+<div id="bot" role="dialog" aria-label="StederX Guide">
+<div class="bh"><span>StederX Guide</span><button id="bx" type="button" style="background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer">&#10005;</button></div>
+<div id="bm"></div>
+<div id="bq">
+<button type="button" data-q="fail">What failed?</button>
+<button type="button" data-q="pricing">Pricing</button>
+<button type="button" data-q="book">Book fix</button>
+<button type="button" data-q="scan">Run scan</button>
+</div>
+<form id="bf"><input id="bi" placeholder="Ask anything about this scan..." autocomplete="off"><button type="submit">Send</button></form>
+</div>
 <script>
-var EMAIL="peter.stederx@gmail.com",last=null,rep="",g=function(i){return document.getElementById(i);};
-g("mb").onclick=function(){var d=g("drawer");d.style.display=d.style.display==="flex"?"none":"flex";};
-g("drawer").querySelectorAll("a").forEach(function(a){a.onclick=function(){g("drawer").style.display="none";};});
-var FIX={"HTTPS & speed":"Redirect HTTP to HTTPS (301) and optimize slow server responses.","HTTP to HTTPS redirect":"Return HTTP 301 from port 80 to https://yourdomain.com.","HSTS":"Strict-Transport-Security: max-age=31536000; includeSubDomains","Content-Security-Policy (CSP)":"Content-Security-Policy: default-src 'self'","X-Content-Type-Options":"X-Content-Type-Options: nosniff","Clickjacking header":"X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors 'self')","Referrer-Policy":"Referrer-Policy: strict-origin-when-cross-origin","Permissions-Policy":"Permissions-Policy: camera=(), microphone=(), geolocation=()","Server stack header":"Disable X-Powered-By in server/framework config.","Session cookie flags":"Set Secure; HttpOnly; SameSite=Lax on cookies.","SPF record":"TXT @ -> v=spf1 include:_spf.goo"+"gle.com ~all","DMARC record":"TXT _dmarc -> v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com","DNS CAA lock":"CAA @ -> 0 issue \"letsencrypt.org\"","Sensitive public files":"Block dotfiles/backups on the server and rotate exposed secrets.","security.txt disclosure file":"Publish Contact and Expires fields at /.well-known/security.txt."};
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function showHist(){var h=JSON.parse(localStorage.getItem("sx_h")||"[]");g("hist").innerHTML=h.map(function(d){return '<button type="button" class="chip" data-d="'+esc(d)+'">'+esc(d)+'</button>';}).join("");g("hist").querySelectorAll("button").forEach(function(b){b.onclick=function(){g("u").value=b.getAttribute("data-d");g("sf").requestSubmit();};});}
+const EMAIL = "peter.stederx@gmail.com";
+let last = null;
+let rep = "";
+const g = (id) => document.getElementById(id);
+
+function setMenu(on) {
+  g("drawer").classList.toggle("on", on);
+  g("ov").classList.toggle("on", on);
+}
+g("mb").onclick = () => setMenu(true);
+g("mx").onclick = () => setMenu(false);
+g("ov").onclick = () => setMenu(false);
+g("drawer").querySelectorAll("a").forEach((a) => {
+  a.onclick = () => setMenu(false);
+});
+
+document.querySelectorAll(".pick").forEach((b) => {
+  b.onclick = () => {
+    g("pk").value = b.getAttribute("data-p");
+    g("book").scrollIntoView({ behavior: "smooth" });
+  };
+});
+
+const FIX = {
+  "HTTPS & speed": "Redirect HTTP to HTTPS (301) and optimize slow server responses.",
+  "HTTP to HTTPS redirect": "Return HTTP 301 from port 80 to yourdomain.com.",
+  "HSTS": "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+  "Content-Security-Policy (CSP)": "Content-Security-Policy: default-src 'self'",
+  "X-Content-Type-Options": "X-Content-Type-Options: nosniff",
+  "Clickjacking header": "X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors 'self')",
+  "Referrer-Policy": "Referrer-Policy: strict-origin-when-cross-origin",
+  "Permissions-Policy": "Permissions-Policy: camera=(), microphone=(), geolocation=()",
+  "Server stack header": "Disable X-Powered-By in server/framework config.",
+  "Session cookie flags": "Set Secure; HttpOnly; SameSite=Lax on cookies.",
+  "SPF record": "TXT @ -> v=spf1 include:_https://google.com ~all",
+  "DMARC record": "TXT _dmarc -> v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com",
+  "DNS CAA lock": "CAA @ -> 0 issue \"letsencrypt.org\"",
+  "Sensitive public files": "Block dotfiles/backups on the server and rotate exposed secrets.",
+  "security.txt disclosure file": "Publish Contact and Expires fields at /.well-known/security.txt."
+};
+
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+function say(txt, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = txt;
+  g("bm").appendChild(d);
+  g("bm").scrollTop = g("bm").scrollHeight;
+}
+
+function botReply(raw) {
+  const q = raw.toLowerCase();
+  if (q.includes("scan") || q.includes("top")) {
+    g("sf").scrollIntoView({ behavior: "smooth" });
+    g("u").focus();
+    return "Jumped to the scanner bar. Enter any public domain and hit Scan Website.";
+  }
+  if (q.includes("price") || q.includes("cost") || q.includes("plan") || q.includes("pricing")) {
+    g("plans").scrollIntoView({ behavior: "smooth" });
+    return "48-Hr Fix & Security Report is $149, Dedicated 10-Hr QA Pilot is $130, and Full Web & API Audit is $350. Tap Select on any card to pre-fill the form.";
+  }
+  if (q.includes("book") || q.includes("hire") || q.includes("contact") || q.includes("email")) {
+    if (last) g("nt").value = "Follow up on " + last.domain + " findings.";
+    g("book").scrollIntoView({ behavior: "smooth" });
+    return "Opened the booking form and attached your latest scanned domain if available. Fill your name and email to generate the brief for " + EMAIL + ".";
+  }
+  if (q.includes("fail") || q.includes("explain") || q.includes("fix") || q.includes("report")) {
+    if (!last) return "Run a domain scan above first and I will break down every failed check for you.";
+    const fails = last.checks.filter((x) => x.status === "fail");
+    g("rc").scrollIntoView({ behavior: "smooth" });
+    if (!fails.length) return last.domain + " passed all automated checks. A manual review ($350) covers logged-in flows and APIs.";
+    return last.domain + " flagged " + fails.length + " item(s): " + fails.map((x) => x.name).join(", ") + ". Our $149 48-Hr Fix Report covers exact patches and re-testing.";
+  }
+  return "I can explain failed checks from your scan, compare packages ($130-$350), jump to the scanner, or pre-fill your booking brief.";
+}
+
+say("Need help turning a scan into fixes? Ask what failed, compare packages, or tell me where to jump.", "bot");
+g("fab").onclick = () => g("bot").classList.toggle("on");
+g("bx").onclick = () => g("bot").classList.remove("on");
+g("bq").querySelectorAll("button").forEach((b) => {
+  b.onclick = () => {
+    say(b.textContent, "me");
+    say(botReply(b.getAttribute("data-q")), "bot");
+  };
+});
+g("bf").onsubmit = (e) => {
+  e.preventDefault();
+  const v = g("bi").value.trim();
+  if (!v) return;
+  g("bi").value = "";
+  say(v, "me");
+  say(botReply(v), "bot");
+};
+
+function showHist() {
+  const h = JSON.parse(localStorage.getItem("sx_h") || "[]");
+  g("hist").innerHTML = h.map((d) => '<button type="button" class="chip" data-d="' + esc(d) + '">' + esc(d) + "</button>").join("");
+  g("hist").querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      g("u").value = b.getAttribute("data-d");
+      g("sf").requestSubmit();
+    };
+  });
+}
 showHist();
-g("sf").onsubmit=async function(e){e.preventDefault();var v=g("u").value.trim();if(!v)return;g("sb").disabled=true;g("sb").textContent="Scanning...";try{var r=await fetch("/api/scan?url="+encodeURIComponent(v)),d=await r.json();if(!r.ok||d.error)throw new Error(d.error||"Scan failed");last=d;var old=JSON.parse(localStorage.getItem("sx_h")||"[]").filter(function(x){return x!==d.domain;});localStorage.setItem("sx_h",JSON.stringify([d.domain].concat(old).slice(0,5)));showHist();var auto=d.checks.filter(function(x){return x.status!=="manual";}),ok=auto.filter(function(x){return x.status==="pass";}).length,fl=auto.length-ok,pct=auto.length?Math.round(ok/auto.length*100):0;g("rc").classList.remove("h");g("acts").classList.remove("h");g("rt").textContent="StederX Report: "+d.domain;g("rs").textContent=ok+" passed · "+fl+" need fix · "+(d.checks.length-auto.length)+" manual review";g("sc").textContent=pct+"/100";var ln=["StederX Website Audit — "+d.domain,"Score: "+pct+"/100 ("+ok+" passed, "+fl+" need fix)",""],ch="";d.checks.forEach(function(x){ln.push("["+x.status.toUpperCase()+"] "+x.name+": "+x.detail);var fh="";if(x.status==="fail"&&FIX[x.name]){ln.push("  Fix: "+FIX[x.name]);fh='<div class="fix">Fix: '+esc(FIX[x.name])+'</div>';}ch+='<div class="r"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.name)+'</b><span class="b '+esc(x.status)+'">'+esc(x.status)+'</span></div><div style="font-size:13px;color:#525A68;margin-top:4px">'+esc(x.detail)+'</div>'+fh+'</div>';});rep=ln.join("\n");g("rl").innerHTML=ch;g("rc").scrollIntoView({behavior:"smooth"});}catch(err){last=null;rep="";g("rc").classList.remove("h");g("acts").classList.add("h");g("rt").textContent="Domain unreachable";g("rs").textContent=err.message;g("sc").textContent="--";g("rl").innerHTML="";g("rc").scrollIntoView({behavior:"smooth"});}g("sb").disabled=false;g("sb").textContent="Scan Website";};
-g("cpR").onclick=async function(){if(!rep)return;await navigator.clipboard.writeText(rep);g("cpR").textContent="Copied";setTimeout(function(){g("cpR").textContent="Copy report";},1500);};
-g("dlR").onclick=function(){if(!rep)return;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rep],{type:"text/plain"}));a.download="stederx-"+last.domain+".txt";a.click();};
-g("cb").onclick=async function(){await navigator.clipboard.writeText(g("pv").textContent);g("cb").textContent="Copied";setTimeout(function(){g("cb").textContent="Copy brief";},1500);};
-g("of").onsubmit=function(e){e.preventDefault();var dom=last?last.domain:(g("u").value.trim()||"Not scanned"),co=g("co").value.trim(),txt="StederX Service Request\nFrom: "+co+"\nEmail: "+g("em").value.trim()+"\nDomain: "+dom+"\nPackage: "+g("pk").value+"\nNotes: "+(g("nt").value.trim()||"None")+"\n\n"+(rep||"Run scan above to attach findings.");g("pv").textContent=txt;g("oc").classList.remove("h");g("ml").href="mailto:"+EMAIL+"?subject="+encodeURIComponent("StederX Inquiry - "+co+" ("+dom+")")+"&body="+encodeURIComponent(txt);};
+
+g("sf").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = g("u").value.trim();
+  if (!v) return;
+  g("sb").disabled = true;
+  g("sb").textContent = "Scanning...";
+  try {
+    const r = await fetch("/api/scan?url=" + encodeURIComponent(v));
+    const d = await r.json();
+    if (!r.ok || d.error) throw new Error(d.error || "Scan failed");
+    last = d;
+    const old = JSON.parse(localStorage.getItem("sx_h") || "[]").filter((x) => x !== d.domain);
+    localStorage.setItem("sx_h", JSON.stringify([d.domain].concat(old).slice(0, 5)));
+    showHist();
+    const auto = d.checks.filter((x) => x.status !== "manual");
+    const ok = auto.filter((x) => x.status === "pass").length;
+    const fl = auto.length - ok;
+    const pct = auto.length ? Math.round((ok / auto.length) * 100) : 0;
+    g("rc").classList.remove("h");
+    g("acts").classList.remove("h");
+    g("rt").textContent = "StederX Report: " + d.domain;
+    g("rs").textContent = ok + " passed · " + fl + " need fix · " + (d.checks.length - auto.length) + " manual review";
+    g("sc").textContent = pct + "/100";
+    const ln = ["StederX Website Audit — " + d.domain, "Score: " + pct + "/100 (" + ok + " passed, " + fl + " need fix)", ""];
+    let ch = "";
+    d.checks.forEach((x) => {
+      ln.push("[" + x.status.toUpperCase() + "] " + x.name + ": " + x.detail);
+      let fh = "";
+      if (x.status === "fail" && FIX[x.name]) {
+        ln.push("  Fix: " + FIX[x.name]);
+        fh = '<div class="fix">Fix: ' + esc(FIX[x.name]) + "</div>";
+      }
+      ch += '<div class="r"><div class="rt"><b>' + esc(x.name) + '</b><span class="b ' + esc(x.status) + '">' + esc(x.status) + '</span></div><div style="font-size:13px;color:#525A68;margin-top:4px">' + esc(x.detail) + "</div>" + fh + "</div>";
+    });
+    rep = ln.join("\n");
+    g("rl").innerHTML = ch;
+    g("rc").scrollIntoView({ behavior: "smooth" });
+  } catch (err) {
+    last = null;
+    rep = "";
+    g("rc").classList.remove("h");
+    g("acts").classList.add("h");
+    g("rt").textContent = "Domain unreachable";
+    g("rs").textContent = err.message;
+    g("sc").textContent = "--";
+    g("rl").innerHTML = "";
+    g("rc").scrollIntoView({ behavior: "smooth" });
+  }
+  g("sb").disabled = false;
+  g("sb").textContent = "Scan Website";
+};
+
+g("cpR").onclick = async () => {
+  if (!rep) return;
+  await navigator.clipboard.writeText(rep);
+  g("cpR").textContent = "Copied";
+  setTimeout(() => { g("cpR").textContent = "Copy report"; }, 1500);
+};
+g("dlR").onclick = () => {
+  if (!rep) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rep], { type: "text/plain" }));
+  a.download = "stederx-" + last.domain + ".txt";
+  a.click();
+};
+g("cb").onclick = async () => {
+  await navigator.clipboard.writeText(g("pv").textContent);
+  g("cb").textContent = "Copied";
+  setTimeout(() => { g("cb").textContent = "Copy brief"; }, 1500);
+};
+g("of").onsubmit = (e) => {
+  e.preventDefault();
+  const dom = last ? last.domain : (g("u").value.trim() || "Not scanned");
+  const co = g("co").value.trim();
+  const txt =
+    "StederX Service Request\nFrom: " + co +
+    "\nEmail: " + g("em").value.trim() +
+    "\nDomain: " + dom +
+    "\nPackage: " + g("pk").value +
+    "\nNotes: " + (g("nt").value.trim() || "None") +
+    "\n\n" + (rep || "Run scan above to attach findings.");
+  g("pv").textContent = txt;
+  g("oc").classList.remove("h");
+  g("ml").href =
+    "mailto:" + EMAIL +
+    "?subject=" + encodeURIComponent("StederX Inquiry - " + co + " (" + dom + ")") +
+    "&body=" + encodeURIComponent(txt);
+};
 </script>
 </body>
 </html>
