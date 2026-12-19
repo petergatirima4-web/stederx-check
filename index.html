@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StederX — Public Website Check</title>
+<title>StederX — Deep Public Website Check</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
@@ -42,8 +42,8 @@ nav a{color:#4B5260;text-decoration:none}nav a.cta{background:#DE3723;color:#fff
 <nav><a href="#audit">Report</a><a class="cta" href="#book">Book Review</a></nav>
 </header>
 <section class="hero">
-<h1>Check any public website in seconds.</h1>
-<p>Instant read-only check for HTTPS, browser security headers, SPF/DMARC email records, and exposed config paths.</p>
+<h1>Inspect any public website in seconds.</h1>
+<p>Deep read-only audit across HTTPS, security headers, cookies, DNS protection, and exposed files.</p>
 <form id="sf" class="bar">
 <input id="u" placeholder="Enter a domain name (e.g. example.com)" autocomplete="off" required>
 <button id="sb" type="submit">Scan Website</button>
@@ -83,13 +83,19 @@ nav a{color:#4B5260;text-decoration:none}nav a.cta{background:#DE3723;color:#fff
 <script>
 const EMAIL="peter.stederx@gmail.com",g=id=>document.getElementById(id);let last=null,rep="";
 const FIX={
-"HTTPS":"Redirect HTTP to HTTPS (301) with a valid TLS certificate.",
-"HSTS":"Add header: Strict-Transport-Security: max-age=31536000; includeSubDomains",
-"X-Content-Type-Options":"Add header: X-Content-Type-Options: nosniff",
-"Clickjacking header":"Add header: X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors 'self')",
-"SPF record":"Add root TXT DNS record: v=spf1 include:_https://google.com ~all (match your mail sender)",
-"DMARC record":"Add _dmarc TXT DNS record: v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com",
-"Config paths (/.env, /.git/config)":"Block dotfiles on the server and rotate exposed credentials immediately."
+"HTTPS & speed":"Redirect HTTP to HTTPS (301) and optimize slow server responses.",
+"HSTS":"Strict-Transport-Security: max-age=31536000; includeSubDomains",
+"Content-Security-Policy (CSP)":"Content-Security-Policy: default-src 'self'",
+"X-Content-Type-Options":"X-Content-Type-Options: nosniff",
+"Clickjacking header":"X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors 'self')",
+"Referrer-Policy":"Referrer-Policy: strict-origin-when-cross-origin",
+"Permissions-Policy":"Permissions-Policy: camera=(), microphone=(), geolocation=()",
+"Server stack header":"Disable X-Powered-By in server/framework config.",
+"Session cookie flags":"Set Secure; HttpOnly; SameSite=Lax on cookies.",
+"SPF record":"TXT @ -> v=spf1 include:_https://google.com ~all (adjust for your mail provider)",
+"DMARC record":"TXT _dmarc -> v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com",
+"DNS CAA lock":"CAA @ -> 0 issue \"letsencrypt.org\" (match your SSL issuer)",
+"Sensitive public files":"Block dotfiles/backups on the server and rotate exposed secrets."
 };
 function showHist(){const h=JSON.parse(localStorage.getItem("sx_h")||"[]");
 g("hist").innerHTML=h.map(d=>`<button type="button" class="chip" onclick="g('u').value='${d}';g('sf').requestSubmit()">${d}</button>`).join("");}
@@ -105,7 +111,7 @@ const pct=auto.length?Math.round(ok/auto.length*100):0;
 g("rc").classList.remove("h");g("acts").classList.remove("h");g("rt").textContent="StederX Report: "+d.domain;
 g("rs").textContent=`${ok} passed · ${fl} need fix · ${d.checks.length-auto.length} manual review`;
 g("sc").textContent=pct+"/100";
-rep=`StederX Website Check — ${d.domain}\nScore: ${pct}/100 (${ok} passed, ${fl} need fix)\n\n`+
+rep=`StederX Website Audit — ${d.domain}\nScore: ${pct}/100 (${ok} passed, ${fl} need fix)\n\n`+
 d.checks.map(x=>`[${x.status.toUpperCase()}] ${x.name}: ${x.detail}`+(x.status==="fail"&&FIX[x.name]?`\n  Fix: ${FIX[x.name]}`:"")).join("\n");
 g("rl").innerHTML=d.checks.map(x=>`<div class="r"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.name}</b><span class="b ${x.status}">${x.status}</span></div><div style="font-size:13px;color:#525A68;margin-top:4px">${x.detail}</div>${x.status==="fail"&&FIX[x.name]?`<div class="fix">Fix: ${FIX[x.name]}</div>`:""}</div>`).join("");
 g("rc").scrollIntoView({behavior:"smooth"});
@@ -117,5 +123,3 @@ g("of").onsubmit=e=>{e.preventDefault();const dom=last?last.domain:(g("u").value
 const txt=`StederX Service Request\nFrom: ${g("co").value.trim()}\nEmail: ${g("em").value.trim()}\nDomain: ${dom}\nPackage: ${g("pk").value}\nNotes: ${g("nt").value.trim()||"None"}\n\n${rep||"Run scan above to attach findings."}`;
 g("pv").textContent=txt;g("oc").classList.remove("h");
 g("ml").href="mailto:"+EMAIL+"?subject="+encodeURIComponent("StederX Inquiry — "+g("co").value.trim()+" ("+dom+")")+"&body="+encodeURIComponent(txt);};
-g("cb").onclick=async()=>{await navigator.clipboard.writeText(g("pv").textContent);g("cb").textContent="Copied";setTimeout(()=>g("cb").textContent="Copy brief",1500);};
-</script></body></html>
