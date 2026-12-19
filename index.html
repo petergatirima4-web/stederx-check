@@ -41,6 +41,8 @@ header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display
 .tier{border:1px solid #E5E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}.tier b{font-size:15px}.tier .pr{color:#DE3723;font-weight:800;font-size:18px}.tier small{color:#525A68;font-size:13px}
 .btn{border:0;border-radius:8px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}.btn.alt{background:#F0F2F6;color:#181B20}.btn.red{background:#DE3723;color:#fff}
 .sel{width:100%;padding:10px 12px;border:1px solid #D5DBE5;border-radius:8px;font-size:14px;margin-top:8px;background:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:74px;max-width:420px;margin:0 auto;background:#12151B;color:#fff;border:1px solid #DE3723;border-radius:14px;padding:14px;z-index:45;box-shadow:0 16px 40px rgba(0,0,0,.35);display:none;gap:10px;align-items:center;justify-content:space-between}
+#toast.on{display:flex}
 footer{background:#12151B;color:#C7CDD8;padding:28px 16px 88px;font-size:13px}
 .fgrid{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
 footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:#C7CDD8;text-decoration:none;margin-bottom:5px}
@@ -69,7 +71,7 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <div class="acc open" style="--ac:#DE3723"><button type="button" class="acc-b"><span>Scanner</span><span>&#9662;</span></button><div class="acc-p"><a href="#sf">Run Public Audit</a><a href="#audit">Latest Scan Report</a><a href="#about">Read-Only Methodology</a></div></div>
 <div class="acc" style="--ac:#4C1D95"><button type="button" class="acc-b"><span>Tools &amp; Generators</span><span>&#9662;</span></button><div class="acc-p"><a href="#tools">Header &amp; DNS Generator</a><a href="#api">JSON API Endpoint (/api/scan)</a></div></div>
 <div class="acc" style="--ac:#1E3A8A"><button type="button" class="acc-b"><span>Fix Cheatsheets</span><span>&#9662;</span></button><div class="acc-p"><a href="#sheets">Cloudflare Transform Rules</a><a href="#sheets">Nginx &amp; Apache Headers</a><a href="#sheets">Next.js Config Snippet</a></div></div>
-<div class="acc" style="--ac:#14532D"><button type="button" class="acc-b"><span>Services &amp; Contact</span><span>&#9662;</span></button><div class="acc-p"><a href="#plans">Packages &amp; Pricing</a><a href="#book">How It Works</a><a href="mailto:peter.stederx@gmail.com">peter.stederx@gmail.com</a></div></div>
+<div class="acc" style="--ac:#14532D"><button type="button" class="acc-b"><span>Services &amp; Contact</span><span>&#9662;</span></button><div class="acc-p"><a href="#plans" id="navPlans">Packages &amp; Pricing</a><a href="#book">How It Works</a><a href="mailto:peter.stederx@gmail.com">peter.stederx@gmail.com</a></div></div>
 </nav>
 <section class="hero">
 <svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true"><rect x="18" y="6" width="36" height="42" rx="10" fill="#181B20"/><path d="M36 14L46 18V27C46 33.5 41.7 38.4 36 40C30.3 38.4 26 33.5 26 27V18L36 14Z" stroke="#DE3723" stroke-width="2.6"/><path d="M32 27L35 30L41 24" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="4" fill="#FF8A3D"/><circle cx="62" cy="34" r="3.5" fill="#DE3723"/></svg>
@@ -117,9 +119,12 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <div class="tier" id="api"><b>3. Scriptable JSON API</b><small>Call <code>/api/scan?url=example.com</code> from CI scripts or custom developer tooling.</small></div>
 </div>
 </div>
-<div id="plans" class="card">
-<h2 style="margin:0 0 4px;font-size:20px">Turn findings into verified fixes</h2>
-<p style="margin:0;color:#525A68;font-size:14px">Pick a scope for authorized manual review and patch verification.</p>
+<div id="plans" class="card h">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 style="margin:0;font-size:20px">Turn findings into verified fixes</h2>
+<button id="closePlans" type="button" class="btn alt" style="padding:6px 10px;font-size:12px">Hide</button>
+</div>
+<p style="margin:4px 0 0;color:#525A68;font-size:14px">Pick a scope for authorized manual review and patch verification.</p>
 <div class="tiers">
 <div class="tier"><b>48-Hr Fix &amp; Security Report</b><div class="pr">$149</div><small>Copy-paste header, DNS, and cookie patches plus re-scan proof.</small><button type="button" class="btn alt pick" data-p="48-Hr Fix & Security Report ($149)">Select</button></div>
 <div class="tier"><b>Full Web &amp; API Audit</b><div class="pr">$350</div><small>Logged-in flow testing, role permissions, API endpoints, and report.</small><button type="button" class="btn red pick" data-p="Full Web & API Audit ($350)">Select</button></div>
@@ -144,6 +149,13 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <div><h3>Privacy &amp; Notice</h3><p style="margin:0 0 6px;color:#9BA3B4">Scans are read-only against public responses. Recent domain chips stay only in your browser storage.</p><a href="mailto:peter.stederx@gmail.com">Report Feedback</a></div>
 </div>
 </footer>
+<div id="toast" role="status" aria-live="polite">
+<div style="font-size:12.5px"><b>Did you understand your URL errors?</b><div style="color:#C7CDD8">Need help fixing failed checks fast?</div></div>
+<div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+<button id="toastGo" type="button" class="btn red" style="padding:8px 11px;font-size:12px">Fix Plans</button>
+<button id="toastX" type="button" style="background:transparent;border:0;color:#9BA3B4;font-size:18px;cursor:pointer;line-height:1">&times;</button>
+</div>
+</div>
 <button id="fab" type="button">Ask StederX</button>
 <div id="bot" role="dialog" aria-label="StederX Guide">
 <div class="bh"><span>StederX Guide</span><button id="bx" type="button" style="background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer">&#10005;</button></div>
@@ -160,11 +172,21 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 const EMAIL = "peter.stederx@gmail.com";
 let last = null;
 let rep = "";
+let toastTimer = null;
 const g = (id) => document.getElementById(id);
 
 function setMenu(on) {
   g("drawer").classList.toggle("on", on);
   g("ov").classList.toggle("on", on);
+}
+function openPlans() {
+  g("plans").classList.remove("h");
+  g("plans").scrollIntoView({ behavior: "smooth" });
+}
+function showToast() {
+  clearTimeout(toastTimer);
+  g("toast").classList.add("on");
+  toastTimer = setTimeout(() => g("toast").classList.remove("on"), 5000);
 }
 g("mb").onclick = () => setMenu(true);
 g("mx").onclick = () => setMenu(false);
@@ -175,6 +197,21 @@ g("drawer").querySelectorAll(".acc-b").forEach((btn) => {
 g("drawer").querySelectorAll("a").forEach((a) => {
   a.onclick = () => setMenu(false);
 });
+g("navPlans").onclick = (e) => {
+  e.preventDefault();
+  setMenu(false);
+  openPlans();
+};
+g("closePlans").onclick = () => g("plans").classList.add("h");
+g("toastGo").onclick = () => {
+  clearTimeout(toastTimer);
+  g("toast").classList.remove("on");
+  openPlans();
+};
+g("toastX").onclick = () => {
+  clearTimeout(toastTimer);
+  g("toast").classList.remove("on");
+};
 
 const GEN = {
   hsts: "Strict-Transport-Security: max-age=31536000; includeSubDomains",
@@ -269,8 +306,8 @@ function botReply(raw) {
     return "Jumped to the Header & DNS Generator. Server cheatsheets sit right below it.";
   }
   if (q.includes("price") || q.includes("cost") || q.includes("plan") || q.includes("pricing")) {
-    g("plans").scrollIntoView({ behavior: "smooth" });
-    return "48-Hr Fix & Security Report is $149, Dedicated 10-Hr QA Pilot is $130, and Full Web & API Audit is $350.";
+    openPlans();
+    return "Opened Packages & Pricing: $130 QA Pilot, $149 48-Hr Fix Report, and $350 Full Web & API Audit.";
   }
   if (q.includes("book") || q.includes("hire") || q.includes("contact") || q.includes("email")) {
     g("directMail").href = mailHref("48-Hr Fix & Security Report ($149)");
@@ -284,9 +321,9 @@ function botReply(raw) {
     if (!fails.length) return last.domain + " passed all automated checks. A manual review ($350) covers logged-in flows and APIs.";
     return last.domain + " flagged " + fails.length + " item(s): " + fails.map((x) => x.name).join(", ") + ".";
   }
-  return "Ask what failed in your scan, jump to the generators or cheatsheets, or compare packages ($130-$350).";
+  return "Ask what failed in your scan, jump to the generators or cheatsheets, or open Packages & Pricing.";
 }
-say("Need help turning a scan into fixes? Ask what failed or jump straight to the generators and cheatsheets.", "bot");
+say("Need help turning a scan into fixes? Ask what failed or open Packages & Pricing.", "bot");
 g("fab").onclick = () => g("bot").classList.toggle("on");
 g("bx").onclick = () => g("bot").classList.remove("on");
 g("bq").querySelectorAll("button").forEach((b) => {
@@ -382,6 +419,7 @@ g("sf").onsubmit = async (e) => {
     g("rl").innerHTML = ch;
     g("directMail").href = mailHref("48-Hr Fix & Security Report ($149)");
     g("rc").scrollIntoView({ behavior: "smooth" });
+    showToast();
   } catch (err) {
     last = null;
     rep = "";
