@@ -1,341 +1,311 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StederX — Deep Public Website Check</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StederX — Public Audit &amp; Fix Utilities</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
 header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#181B20;font-weight:800;font-size:21px;letter-spacing:-.02em}
-.mb{background:#181B20;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;line-height:1;cursor:pointer}
-.ov{position:fixed;inset:0;background:rgba(15,18,24,.5);backdrop-filter:blur(3px);z-index:40;display:none}
-.ov.on{display:block}
-#drawer{position:fixed;top:0;right:0;height:100%;width:min(320px,86vw);background:#12151B;color:#fff;z-index:50;padding:18px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;transform:translateX(100%);transition:transform .22s ease;box-shadow:-12px 0 36px rgba(0,0,0,.35)}
-#drawer.on{transform:translateX(0)}
-.acc{border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
-.acc-b{width:100%;background:rgba(255,255,255,.05);color:#fff;border:0;padding:11px 13px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}
-.acc.open .acc-b{background:var(--ac,#DE3723)}
-.acc-p{display:none;padding:6px;background:rgba(0,0,0,.25);flex-direction:column;gap:4px}
-.acc.open .acc-p{display:flex}
-.acc-p a{color:#E6E9F0;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:13px;font-weight:600}
-.acc-p a:hover{background:rgba(255,255,255,.08)}
-.hero{min-height:64vh;background:radial-gradient(circle at 50% 0%,#FFF1EE 0%,#FFFFFF 64%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 16px 42px;border-bottom:1px solid #E5E8EE}
-.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:10px 0 10px;max-width:740px;letter-spacing:-.025em}
-.hero p{color:#525A68;font-size:15px;margin:0 0 18px;max-width:560px}
-.stat{font-size:12px;font-weight:700;color:#B42318;background:#FEF3F2;border:1px solid #FECDCA;border-radius:99px;padding:4px 12px;margin-bottom:16px}
-.bar{width:100%;max-width:860px;background:#fff;border:2px solid #D2D7E0;border-radius:12px;padding:6px;display:flex;gap:8px;box-shadow:0 14px 36px rgba(24,27,32,.09)}.bar:focus-within{border-color:#DE3723}
-.bar input{flex:1;min-width:0;border:0;outline:0;font-size:17px;padding:14px 16px;background:transparent;color:#181B20}.bar button{border:0;background:#DE3723;color:#fff;font-size:16px;font-weight:700;padding:14px 26px;border-radius:8px;cursor:pointer;white-space:nowrap}
-@media(max-width:560px){.bar{flex-direction:column}.bar button{width:100%}}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
-.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #DCE0E8;background:#fff;color:#3E4552;border-radius:99px;padding:4px 8px 4px 12px;font-size:12px;font-weight:600}
-.chip-go,.chip-x{border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer;line-height:1}
-.chip-x{width:18px;height:18px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;color:#7B8494;font-size:14px}
-.chip-x:hover{background:#FEE4E2;color:#B42318}
-.wrap{max-width:860px;margin:24px auto 32px;padding:0 16px}.card{background:#fff;border:1px solid #E2E6EE;border-radius:14px;padding:20px;margin-bottom:18px}.h{display:none!important}
-.r{border:1px solid #E5E8EE;border-radius:10px;padding:12px;margin-top:10px}.rt{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fix,pre.code{margin-top:8px;padding:10px 12px;border-radius:8px;background:#12151B;color:#F3F5F9;font-size:12px;font-family:ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;overflow-x:auto}
-.b{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;text-transform:uppercase}.pass{background:#E6F4EE;color:#0F6E56}.fail{background:#FEF3F2;color:#B42318}.manual{background:#FFF7ED;color:#9A3412}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1;min-width:130px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tab{border:1px solid #D5DBE5;background:#F6F7F9;color:#181B20;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}.tab.on{background:#181B20;color:#fff;border-color:#181B20}
-.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
-.tier{border:1px solid #E5E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}.tier b{font-size:15px}.tier small{color:#525A68;font-size:13px}
-.btn{border:0;border-radius:8px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}.btn.alt{background:#F0F2F6;color:#181B20}.btn.red{background:#DE3723;color:#fff}
-.sel{width:100%;padding:10px 12px;border:1px solid #D5DBE5;border-radius:8px;font-size:14px;margin-top:8px;background:#fff}
-#toast{position:fixed;left:16px;right:16px;bottom:74px;max-width:420px;margin:0 auto;background:#12151B;color:#fff;border:1px solid #DE3723;border-radius:14px;padding:14px;z-index:45;box-shadow:0 16px 40px rgba(0,0,0,.35);display:none;gap:10px;align-items:center;justify-content:space-between}
-#toast.on{display:flex}
-footer{background:#12151B;color:#C7CDD8;padding:28px 16px 88px;font-size:13px}
-.fgrid{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
-footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:#C7CDD8;text-decoration:none;margin-bottom:5px}
-#fab{position:fixed;right:16px;bottom:16px;z-index:35;background:#181B20;color:#fff;border:2px solid #DE3723;border-radius:99px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 12px 28px rgba(18,21,27,.28)}
-#bot{position:fixed;right:16px;bottom:72px;width:min(340px,calc(100vw - 32px));max-height:70vh;background:#fff;border:1px solid #D5DBE5;border-radius:16px;box-shadow:0 18px 44px rgba(18,21,27,.22);z-index:36;display:none;flex-direction:column;overflow:hidden}
-#bot.on{display:flex}
-.bh{background:#12151B;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
-#bm{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:260px;font-size:13px}
-.msg{padding:9px 11px;border-radius:11px;max-width:90%;white-space:pre-wrap}.msg.bot{background:#F2F4F8;color:#181B20;align-self:flex-start}.msg.me{background:#DE3723;color:#fff;align-self:flex-end}
-#bq{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid #ECEFF4;background:#FAFBFD}
-#bq button{border:1px solid #D5DBE5;background:#fff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:#181B20}
-#bf{display:flex;border-top:1px solid #E5E8EE}#bf input{flex:1;border:0;outline:0;padding:11px 12px;font-size:13px}#bf button{border:0;background:#DE3723;color:#fff;padding:0 14px;font-weight:700;cursor:pointer}
+.menu-btn{width:40px;height:40px;border:0;border-radius:9px;background:#181B20;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.backdrop{position:fixed;inset:0;background:rgba(15,18,24,.58);backdrop-filter:blur(3px);z-index:40}
+.drawer{position:fixed;top:0;right:0;width:min(330px,86vw);height:100vh;background:#12151C;color:#F3F4F6;padding:20px 16px 28px;overflow-y:auto;z-index:50;box-shadow:-12px 0 36px rgba(0,0,0,.38)}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.dtitle{font-size:20px;font-weight:800;color:#fff;line-height:1.2}
+.dsub{font-size:12.5px;color:#9CA3AF;margin-top:2px}
+.xbtn{width:38px;height:38px;border:1px solid #2D3340;border-radius:9px;background:#1A1F29;color:#E5E7EB;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.acc{border:1px solid #2D3340;border-radius:11px;background:#1B202A;margin-bottom:11px;overflow:hidden}
+.acc-hd{width:100%;border:0;background:transparent;color:#F3F4F6;padding:14px 15px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left}
+.acc.open .acc-hd{background:#DE3723;color:#fff}
+.acc-arw{font-size:11px;transition:transform .16s ease}
+.acc.open .acc-arw{transform:rotate(180deg)}
+.acc-bd{display:none;background:#0C0F14;padding:6px 0}
+.acc.open .acc-bd{display:block}
+.acc-bd a{display:block;padding:12px 16px;color:#E5E7EB;text-decoration:none;font-size:14.5px;font-weight:600}
+.acc-bd a:hover{background:#181D27}
+.wrap{max-width:720px;margin:26px auto 96px;padding:0 16px}
+.hero{text-align:center;margin-bottom:18px}
+.hero h1{margin:10px 0 8px;font-size:clamp(28px,6vw,40px);line-height:1.12;letter-spacing:-.03em}
+.hero p{margin:0 auto;max-width:520px;color:#525A68;font-size:15px}
+.stat{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;background:#FFF5F3;border:1px solid #F9C6BE;color:#B42318;font-size:13px;font-weight:700}
+.card{background:#fff;border:1px solid #E2E6EE;border-radius:16px;padding:18px;margin-bottom:16px}
+.inp{width:100%;padding:13px 14px;border:1px solid #CFD5E0;border-radius:10px;font-size:15px;background:#fff;color:#181B20}
+.btn{display:inline-block;width:100%;border:0;border-radius:10px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;background:#181B20;color:#fff;text-align:center;text-decoration:none}
+.btn.red{background:#DE3723;color:#fff}
+.btn.alt{background:#F0F2F6;color:#181B20}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 22px}
+.chip{display:inline-flex;align-items:center;background:#fff;border:1px solid #DCE1EA;border-radius:999px;padding:5px 10px;gap:6px;font-size:13px}
+.chip-go{border:0;background:transparent;color:#181B20;font-size:13px;font-weight:600;padding:0;cursor:pointer}
+.chip-x{border:0;background:transparent;color:#6B7280;font-size:15px;line-height:1;padding:0 2px;cursor:pointer}
+.h{display:none!important}
+.rtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.score{font-size:28px;font-weight:800;color:#DE3723;white-space:nowrap}
+.r{border-top:1px solid #EEF1F6;padding:11px 0}
+.rt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.b{padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;text-transform:uppercase}
+.b.pass{background:#ECFDF3;color:#027A48}
+.b.fail{background:#FEF3F2;color:#B42318}
+.b.manual{background:#FFFAEB;color:#B54708}
+.fix{margin-top:6px;padding:8px 10px;border-radius:8px;background:#F6F7F9;font-size:12.5px;color:#344054}
+.acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+@media(min-width:560px){.acts{grid-template-columns:1fr 1fr}}
+pre{margin:10px 0;padding:12px;border-radius:10px;background:#181B20;color:#F9FAFB;font-size:12.5px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(24,27,32,.9);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-style:italic;z-index:60;pointer-events:none}
+.fab{position:fixed;right:16px;bottom:18px;border:2px solid #DE3723;border-radius:999px;background:#181B20;color:#fff;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(16,24,40,.22);z-index:35}
+.chat{position:fixed;right:16px;bottom:74px;width:min(340px,calc(100vw - 32px));background:#fff;border:1px solid #DCE1EA;border-radius:14px;padding:14px;box-shadow:0 16px 36px rgba(16,24,40,.18);z-index:36}
 </style>
 </head>
 <body>
 <header>
-<a class="brand" href="#"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#181B20"/><path d="M24 11H14.5C12.6 11 11 12.6 11 14.5C11 16.4 12.6 18 14.5 18H21.5C23.4 18 25 19.6 25 21.5C25 23.4 23.4 25 21.5 25H12" stroke="#DE3723" stroke-width="3.2" stroke-linecap="round"/><circle cx="25" cy="11" r="2.2" fill="#FF8A3D"/></svg><span>StederX</span></a>
-<button id="mb" class="mb" type="button" aria-label="Menu">&#9776;</button>
+<a class="brand" href="/">
+<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+<rect width="36" height="36" rx="9" fill="#181B20"/>
+<path d="M24 11H14.5C12.6 11 11 12.6 11 14.5C11 16.4 12.6 18 14.5 18H21.5C23.4 18 25 19.6 25 21.5C25 23.4 23.4 25 21.5 25H12" stroke="#DE3723" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="25" cy="11" r="2.2" fill="#FF8A3D"/>
+</svg>
+<span>StederX</span>
+</a>
+<button id="menuBtn" type="button" class="menu-btn" aria-label="Open menu">&#8942;</button>
 </header>
-<div id="ov" class="ov"></div>
-<nav id="drawer" aria-label="Navigation">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-<div><div style="font-weight:800;font-size:18px">StederX</div><div style="font-size:12px;color:#9BA3B4">Public Audit &amp; Fix Utilities</div></div>
-<button id="mx" type="button" style="background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer">&#10005;</button>
+<div id="backdrop" class="backdrop h"></div>
+<aside id="drawer" class="drawer h" aria-label="Site menu">
+<div class="dhead">
+<div>
+<div class="dtitle">StederX</div>
+<div class="dsub">Public Audit &amp; Fix Utilities</div>
 </div>
-<div class="acc open" style="--ac:#DE3723"><button type="button" class="acc-b"><span>Scanner</span><span>&#9662;</span></button><div class="acc-p"><a href="#sf">Run Public Audit</a><a href="#audit">Latest Scan Report</a><a href="#about">Read-Only Methodology</a></div></div>
-<div class="acc" style="--ac:#4C1D95"><button type="button" class="acc-b"><span>Tools &amp; Generators</span><span>&#9662;</span></button><div class="acc-p"><a href="#tools">Header &amp; DNS Generator</a><a href="#api">JSON API Endpoint (/api/scan)</a></div></div>
-<div class="acc" style="--ac:#1E3A8A"><button type="button" class="acc-b"><span>Fix Cheatsheets</span><span>&#9662;</span></button><div class="acc-p"><a href="#sheets">Cloudflare Transform Rules</a><a href="#sheets">Nginx &amp; Apache Headers</a><a href="#sheets">Next.js Config Snippet</a></div></div>
-<div class="acc" style="--ac:#14532D"><button type="button" class="acc-b"><span>Services &amp; Contact</span><span>&#9662;</span></button><div class="acc-p"><a href="pricing.html" id="navPlans">Packages &amp; Pricing</a><a href="#book">How It Works</a><a href="mailto:peter.stederx@gmail.com">peter.stederx@gmail.com</a></div></div>
-</nav>
-<section class="hero">
-<svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true"><rect x="18" y="6" width="36" height="42" rx="10" fill="#181B20"/><path d="M36 14L46 18V27C46 33.5 41.7 38.4 36 40C30.3 38.4 26 33.5 26 27V18L36 14Z" stroke="#DE3723" stroke-width="2.6"/><path d="M32 27L35 30L41 24" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="4" fill="#FF8A3D"/><circle cx="62" cy="34" r="3.5" fill="#DE3723"/></svg>
-<h1>Inspect any public website in seconds.</h1>
-<p>Read-only check across HTTPS, redirects, security headers, cookies, DNS protection, and exposed files.</p>
-<div id="scanStat" class="stat">Read-only edge check · 0 scans run in this browser</div>
-<form id="sf" class="bar"><input id="u" placeholder="Enter a domain name (e.g. example.com)" autocomplete="off" required><button id="sb" type="submit">Scan Website</button></form>
-<div id="hist" class="chips"></div>
-</section>
+<button id="drawerClose" type="button" class="xbtn" aria-label="Close menu">&times;</button>
+</div>
+<div class="acc">
+<button type="button" class="acc-hd"><span>Scanner</span><span class="acc-arw">&#9662;</span></button>
+<div class="acc-bd">
+<a href="#audit" class="nav-go">Run Public Audit</a>
+<a href="#rc" class="nav-go">Latest Scan Report</a>
+<a href="#method" class="nav-go">Read-Only Methodology</a>
+</div>
+</div>
+<div class="acc">
+<button type="button" class="acc-hd"><span>Tools &amp; Generators</span><span class="acc-arw">&#9662;</span></button>
+<div class="acc-bd">
+<a href="#tools" class="nav-go">Header &amp; DNS Generator</a>
+</div>
+</div>
+<div class="acc">
+<button type="button" class="acc-hd"><span>Fix Cheatsheets</span><span class="acc-arw">&#9662;</span></button>
+<div class="acc-bd">
+<a href="#cheats" class="nav-go">Security Header Snippets</a>
+</div>
+</div>
+<div class="acc">
+<button type="button" class="acc-hd"><span>Services &amp; Contact</span><span class="acc-arw">&#9662;</span></button>
+<div class="acc-bd">
+<a href="/pricing">Packages &amp; Pricing</a>
+<a href="/checkout?plan=149">Review &amp; Checkout</a>
+</div>
+</div>
+</aside>
 <main class="wrap">
-<div id="rc" class="card h">
-<div id="audit" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div id="rt" style="font-weight:800;font-size:18px"></div><div id="rs" style="font-size:13px;color:#525A68"></div></div><div id="sc" style="font-size:30px;font-weight:800;color:#DE3723"></div></div>
-<div id="acts" class="row"><button id="cpR" type="button" class="btn alt">Copy report</button><button id="dlR" type="button" class="btn alt">Download .txt</button></div>
+<section id="audit" class="hero">
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+<circle cx="11" cy="11" r="3" fill="#FF8A3D"/>
+<rect x="14" y="12" width="28" height="32" rx="8" fill="#181B20"/>
+<path d="M28 19L36 22.5V28.5C36 33.4 32.6 37.8 28 39.2C23.4 37.8 20 33.4 20 28.5V22.5L28 19Z" stroke="#DE3723" stroke-width="2.6"/>
+<path d="M24.8 29L27.1 31.3L31.6 26.5" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="45" cy="39" r="3" fill="#DE3723"/>
+</svg>
+<h1>Inspect any public website in seconds.</h1>
+<p id="method">Read-only check across HTTPS, redirects, security headers, cookies, DNS protection, and exposed files.</p>
+<div id="scanStat" class="stat">Read-only edge check &middot; 0 scans run in this browser</div>
+</section>
+<form id="sf" class="card">
+<input id="u" class="inp" type="text" placeholder="Enter a domain name (e.g. example.com)" autocomplete="off" required>
+<button id="sb" type="submit" class="btn red" style="margin-top:12px">Scan Website</button>
+</form>
+<div id="hist" class="chips"></div>
+<section id="rc" class="card h">
+<div class="rtop">
+<div>
+<h2 id="rt" style="margin:0;font-size:19px">Report</h2>
+<div id="rs" style="font-size:13px;color:#525A68;margin-top:2px"></div>
+</div>
+<div id="sc" class="score">--</div>
+</div>
 <div id="rl"></div>
+<div id="acts" class="acts h">
+<button id="cpR" type="button" class="btn alt">Copy Full Report</button>
+<a id="fixLink" href="/pricing" class="btn red">Order Verified Fixes</a>
 </div>
-<div id="tools" class="card">
-<h2 style="margin:0 0 4px;font-size:20px">Header &amp; DNS Generator</h2>
-<p style="margin:0;color:#525A68;font-size:14px">Pick a policy to generate a ready-to-paste header or DNS TXT record.</p>
-<select id="genSel" class="sel">
+</section>
+<section id="tools" class="card">
+<h2 id="cheats" style="margin:0 0 6px;font-size:21px">Header &amp; DNS Generator</h2>
+<p style="margin:0 0 12px;color:#525A68;font-size:14px">Pick a policy to generate a ready-to-paste header or DNS TXT record.</p>
+<select id="genSel" class="inp">
 <option value="hsts">HSTS (Strict-Transport-Security)</option>
-<option value="ref">Referrer-Policy (strict-origin-when-cross-origin)</option>
-<option value="csp">Starter Content-Security-Policy (CSP)</option>
-<option value="dmarc">DMARC Record (TXT _dmarc)</option>
+<option value="csp">Content-Security-Policy (Starter)</option>
+<option value="xfo">X-Frame-Options (Clickjacking)</option>
+<option value="spf">DNS SPF Record</option>
+<option value="dmarc">DNS DMARC Record</option>
 </select>
-<pre id="genOut" class="code"></pre>
-<div class="row"><button id="genCopy" type="button" class="btn alt">Copy snippet</button></div>
-</div>
-<div id="sheets" class="card">
-<h2 style="margin:0 0 4px;font-size:20px">Server Fix Cheatsheets</h2>
-<p style="margin:0;color:#525A68;font-size:14px">Apply baseline security headers across your stack in one block.</p>
-<div class="tabs">
-<button type="button" class="tab on" data-s="cf">Cloudflare</button>
-<button type="button" class="tab" data-s="nginx">Nginx</button>
-<button type="button" class="tab" data-s="apache">Apache</button>
-<button type="button" class="tab" data-s="next">Next.js</button>
-</div>
-<pre id="sheetOut" class="code"></pre>
-<div class="row"><button id="sheetCopy" type="button" class="btn alt">Copy cheatsheet</button></div>
-</div>
-<div id="about" class="card">
-<h2 style="margin:0 0 6px;font-size:20px">About StederX Checks</h2>
-<div class="tiers">
-<div class="tier"><b>1. Public &amp; read-only</b><small>Inspects public HTTP headers, DNS records, and known dotfiles without logging in or modifying data.</small></div>
-<div class="tier"><b>2. Actionable patches</b><small>Every failed check prints the exact header or DNS record instead of sending you through long specs.</small></div>
-<div class="tier" id="api"><b>3. Scriptable JSON API</b><small>Call <code>/api/scan?url=example.com</code> from CI scripts or custom developer tooling.</small></div>
-</div>
-</div>
-<div id="book" class="card">
-<h2 style="margin:0 0 6px;font-size:20px">How it works</h2>
-<div class="r"><b>1. Confirm scope &amp; permission</b><div style="font-size:13px;color:#525A68">Share the domain or staging link you own or have written permission to test.</div></div>
-<div class="r"><b>2. Manual testing &amp; exact patches</b><div style="font-size:13px;color:#525A68">We test headers, DNS, auth flows, and edge cases, then send copy-paste fixes.</div></div>
-<div class="r"><b>3. Re-scan verification</b><div style="font-size:13px;color:#525A68">Once applied, we re-run checks and deliver a clean sign-off summary.</div></div>
-<div class="row">
-<a id="directMail" class="btn red" href="mailto:peter.stederx@gmail.com">Email peter.stederx@gmail.com</a>
-<button id="copyEmail" type="button" class="btn alt">Copy email</button>
-</div>
-</div>
+<pre id="genOut"></pre>
+<button id="genCopy" type="button" class="btn alt">Copy Snippet</button>
+</section>
 </main>
-<footer>
-<div class="fgrid">
-<div><h3>StederX</h3><p style="margin:0;color:#9BA3B4">Public security checks, fix generators, and authorized human QA.</p></div>
-<div><h3>Resources</h3><a href="#sf">Run Website Scan</a><a href="#tools">Header &amp; DNS Generator</a><a href="#sheets">Server Fix Cheatsheets</a></div>
-<div><h3>Privacy &amp; Notice</h3><p style="margin:0 0 6px;color:#9BA3B4">Scans are read-only against public responses. Recent domain chips stay only in your browser storage.</p><a href="mailto:peter.stederx@gmail.com">Report Feedback</a></div>
+<div id="toast" class="toast h">Copied to clipboard.</div>
+<button id="fab" type="button" class="fab">Ask StederX</button>
+<div id="chat" class="chat h">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+<b>StederX Quick Help</b>
+<button id="chatX" type="button" class="chip-x" aria-label="Close">&times;</button>
 </div>
-</footer>
-<div id="toast" role="status" aria-live="polite">
-<div style="font-size:12.5px"><b>Did you understand your URL errors?</b><div style="color:#C7CDD8">Need help fixing failed checks fast?</div></div>
-<div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-<a id="toastGo" href="pricing.html" class="btn red" style="padding:8px 11px;font-size:12px">Fix Plans</a>
-<button id="toastX" type="button" style="background:transparent;border:0;color:#9BA3B4;font-size:18px;cursor:pointer;line-height:1">&times;</button>
-</div>
-</div>
-<button id="fab" type="button">Ask StederX</button>
-<div id="bot" role="dialog" aria-label="StederX Guide">
-<div class="bh"><span>StederX Guide</span><button id="bx" type="button" style="background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer">&#10005;</button></div>
-<div id="bm"></div>
-<div id="bq">
-<button type="button" data-q="fail">What failed?</button>
-<button type="button" data-q="tools">Generators</button>
-<button type="button" data-q="pricing">Pricing</button>
-<button type="button" data-q="book">Book fix</button>
-</div>
-<form id="bf"><input id="bi" placeholder="Ask about your scan, headers, or plans..." autocomplete="off"><button type="submit">Send</button></form>
+<p style="margin:0 0 10px;font-size:13px;color:#525A68">Run a public domain check above or review fix packages below.</p>
+<a href="/pricing" class="btn red" style="padding:10px 12px;font-size:13.5px">View Fix Packages</a>
 </div>
 <script>
-const EMAIL = "peter.stederx@gmail.com";
-let last = null;
-let rep = "";
-let toastTimer = null;
 const g = (id) => document.getElementById(id);
-
-function pricingUrl() {
-  const dom = last ? last.domain : g("u").value.trim();
-  return dom ? "pricing.html?domain=" + encodeURIComponent(dom) : "pricing.html";
-}
-function setMenu(on) {
-  g("drawer").classList.toggle("on", on);
-  g("ov").classList.toggle("on", on);
-}
-function showToast() {
-  clearTimeout(toastTimer);
-  g("toastGo").href = pricingUrl();
-  g("toast").classList.add("on");
-  toastTimer = setTimeout(() => g("toast").classList.remove("on"), 5000);
-}
-g("mb").onclick = () => {
-  g("navPlans").href = pricingUrl();
-  setMenu(true);
-};
-g("mx").onclick = () => setMenu(false);
-g("ov").onclick = () => setMenu(false);
-g("drawer").querySelectorAll(".acc-b").forEach((btn) => {
-  btn.onclick = () => btn.parentElement.classList.toggle("open");
-});
-g("drawer").querySelectorAll("a").forEach((a) => {
-  a.onclick = () => setMenu(false);
-});
-g("toastX").onclick = () => {
-  clearTimeout(toastTimer);
-  g("toast").classList.remove("on");
-};
-
-const GEN = {
-  hsts: "Strict-Transport-Security: max-age=31536000; includeSubDomains",
-  ref: "Referrer-Policy: strict-origin-when-cross-origin",
-  csp: "Content-Security-Policy: default-src 'self'; object-src 'none'; frame-ancestors 'self'",
-  dmarc: "Host: _dmarc\nType: TXT\nValue: v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com"
-};
-function updateGen() { g("genOut").textContent = GEN[g("genSel").value]; }
-g("genSel").onchange = updateGen;
-updateGen();
-g("genCopy").onclick = async () => {
-  await navigator.clipboard.writeText(g("genOut").textContent);
-  g("genCopy").textContent = "Copied snippet";
-  setTimeout(() => { g("genCopy").textContent = "Copy snippet"; }, 1400);
-};
-
-const SHEETS = {
-  cf: "Cloudflare Rules -> Response Header Transform Rule:\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nX-Content-Type-Options: nosniff\nX-Frame-Options: SAMEORIGIN\nReferrer-Policy: strict-origin-when-cross-origin",
-  nginx: 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;\nadd_header X-Content-Type-Options "nosniff" always;\nadd_header X-Frame-Options "SAMEORIGIN" always;\nadd_header Referrer-Policy "strict-origin-when-cross-origin" always;',
-  apache: 'Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set X-Frame-Options "SAMEORIGIN"\nHeader always set Referrer-Policy "strict-origin-when-cross-origin"',
-  next: "async headers() {\n  return [{ source: '/(.*)', headers: [\n    { key: 'X-Content-Type-Options', value: 'nosniff' },\n    { key: 'X-Frame-Options', value: 'SAMEORIGIN' },\n    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }\n  ]}];\n}"
-};
-g("sheetOut").textContent = SHEETS.cf;
-document.querySelectorAll(".tab").forEach((t) => {
-  t.onclick = () => {
-    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("on"));
-    t.classList.add("on");
-    g("sheetOut").textContent = SHEETS[t.getAttribute("data-s")];
-  };
-});
-g("sheetCopy").onclick = async () => {
-  await navigator.clipboard.writeText(g("sheetOut").textContent);
-  g("sheetCopy").textContent = "Copied cheatsheet";
-  setTimeout(() => { g("sheetCopy").textContent = "Copy cheatsheet"; }, 1400);
-};
-
-function mailHref(pkg) {
-  const dom = last ? last.domain : (g("u").value.trim() || "Not scanned yet");
-  const body = "Hi StederX,\n\nPackage: " + (pkg || "General review") + "\nDomain: " + dom + "\n\n" + (rep || "Attach or paste scan details here.");
-  return "mailto:" + EMAIL + "?subject=" + encodeURIComponent("StederX Review - " + dom) + "&body=" + encodeURIComponent(body);
-}
-g("copyEmail").onclick = async () => {
-  await navigator.clipboard.writeText(EMAIL);
-  g("copyEmail").textContent = "Copied email";
-  setTimeout(() => { g("copyEmail").textContent = "Copy email"; }, 1400);
-};
-const FIX = {
-  "HTTPS & speed": "Redirect HTTP to HTTPS (301) and optimize slow server responses.",
-  "HTTP to HTTPS redirect": "Return HTTP 301 from port 80 to https://yourdomain.com.",
-  "HSTS": "Strict-Transport-Security: max-age=31536000; includeSubDomains",
-  "Content-Security-Policy (CSP)": "Content-Security-Policy: default-src 'self'",
-  "X-Content-Type-Options": "X-Content-Type-Options: nosniff",
-  "Clickjacking header": "X-Frame-Options: SAMEORIGIN (or CSP frame-ancestors 'self')",
-  "Referrer-Policy": "Referrer-Policy: strict-origin-when-cross-origin",
-  "Permissions-Policy": "Permissions-Policy: camera=(), microphone=(), geolocation=()",
-  "Server stack header": "Disable X-Powered-By in server/framework config.",
-  "Session cookie flags": "Set Secure; HttpOnly; SameSite=Lax on cookies.",
-  "SPF record": "TXT @ -> v=spf1 include:_spf.goo" + "gle.com ~all",
-  "DMARC record": "TXT _dmarc -> v=DMARC1; p=quarantine; rua=mailto:dmarc@yourdomain.com",
-  "DNS CAA lock": 'CAA @ -> 0 issue "letsencrypt.org"',
-  "Sensitive public files": "Block dotfiles/backups on the server and rotate exposed secrets.",
-  "security.txt disclosure file": "Publish Contact and Expires fields at /.well-known/security.txt."
-};
 const esc = (s) =>
-  String(s)
+  String(s || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-function say(txt, who) {
-  const d = document.createElement("div");
-  d.className = "msg " + who;
-  d.textContent = txt;
-  g("bm").appendChild(d);
-  g("bm").scrollTop = g("bm").scrollHeight;
-}
-function botReply(raw) {
-  const q = raw.toLowerCase();
-  if (q.includes("tool") || q.includes("gen") || q.includes("sheet")) {
-    g("tools").scrollIntoView({ behavior: "smooth" });
-    return "Jumped to the Header & DNS Generator. Server cheatsheets sit right below it.";
-  }
-  if (q.includes("price") || q.includes("cost") || q.includes("plan") || q.includes("pricing")) {
-    window.location.href = pricingUrl();
-    return "Opening the Packages & Pricing page...";
-  }
-  if (q.includes("book") || q.includes("hire") || q.includes("contact") || q.includes("email")) {
-    g("directMail").href = mailHref("48-Hr Fix & Security Report ($149)");
-    g("book").scrollIntoView({ behavior: "smooth" });
-    return "Scrolled to direct booking. Email " + EMAIL + " or tap Copy email.";
-  }
-  if (q.includes("fail") || q.includes("explain") || q.includes("fix") || q.includes("report")) {
-    if (!last) return "Run a domain scan above first and I will break down every failed check for you.";
-    const fails = last.checks.filter((x) => x.status === "fail");
-    g("rc").scrollIntoView({ behavior: "smooth" });
-    if (!fails.length) return last.domain + " passed all automated checks. A manual review covers logged-in flows and APIs.";
-    return last.domain + " flagged " + fails.length + " item(s): " + fails.map((x) => x.name).join(", ") + ".";
-  }
-  return "Ask what failed in your scan, jump to the generators or cheatsheets, or open Packages & Pricing.";
-}
-say("Need help turning a scan into fixes? Ask what failed or open Packages & Pricing.", "bot");
-g("fab").onclick = () => g("bot").classList.toggle("on");
-g("bx").onclick = () => g("bot").classList.remove("on");
-g("bq").querySelectorAll("button").forEach((b) => {
-  b.onclick = () => { say(b.textContent, "me"); say(botReply(b.getAttribute("data-q")), "bot"); };
-});
-g("bf").onsubmit = (e) => {
-  e.preventDefault();
-  const v = g("bi").value.trim();
-  if (!v) return;
-  g("bi").value = "";
-  say(v, "me");
-  say(botReply(v), "bot");
+const FIX = {
+  "Strict-Transport-Security": "Add Strict-Transport-Security: max-age=31536000; includeSubDomains; preload",
+  "Content-Security-Policy": "Add Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'",
+  "X-Frame-Options": "Add X-Frame-Options: DENY",
+  "X-Content-Type-Options": "Add X-Content-Type-Options: nosniff",
+  "Referrer-Policy": "Add Referrer-Policy: strict-origin-when-cross-origin",
+  "SPF Record": "Publish TXT record: v=spf1 -all",
+  "DMARC Record": "Publish _dmarc TXT record: v=DMARC1; p=quarantine; rua=mailto:security@yourdomain.com"
 };
 
-function updateCount() {
-  const n = Number(localStorage.getItem("sx_n") || "0");
-  g("scanStat").textContent = "Read-only edge check · " + n + " scan" + (n === 1 ? "" : "s") + " run in this browser";
+const GEN = {
+  hsts: "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload",
+  csp: "Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; object-src 'none'; base-uri 'self'",
+  xfo: "X-Frame-Options: DENY",
+  spf: "v=spf1 include:_https://google.com ~all",
+  dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@yourdomain.com"
+};
+
+let last = null;
+let rep = "";
+let toastTimer = null;
+
+function showToast(msg) {
+  const t = g("toast");
+  t.textContent = msg || "Copied to clipboard.";
+  t.classList.remove("h");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add("h"), 1800);
 }
+
+function collapseAllMenus() {
+  document.querySelectorAll("#drawer .acc").forEach((el) => el.classList.remove("open"));
+}
+
+function openDrawer() {
+  collapseAllMenus();
+  g("drawer").classList.remove("h");
+  g("backdrop").classList.remove("h");
+}
+
+function closeDrawer() {
+  collapseAllMenus();
+  g("drawer").classList.add("h");
+  g("backdrop").classList.add("h");
+}
+
+g("menuBtn").onclick = openDrawer;
+g("drawerClose").onclick = closeDrawer;
+g("backdrop").onclick = closeDrawer;
+
+document.querySelectorAll("#drawer .acc-hd").forEach((btn) => {
+  btn.onclick = () => {
+    const box = btn.closest(".acc");
+    const wasOpen = box.classList.contains("open");
+    collapseAllMenus();
+    if (!wasOpen) box.classList.add("open");
+  };
+});
+
+document.querySelectorAll("#drawer .nav-go").forEach((link) => {
+  link.onclick = () => closeDrawer();
+});
+
+g("fab").onclick = () => g("chat").classList.toggle("h");
+g("chatX").onclick = () => g("chat").classList.add("h");
+
+function syncGen() {
+  g("genOut").textContent = GEN[g("genSel").value] || GEN.hsts;
+}
+g("genSel").onchange = syncGen;
+syncGen();
+
+g("genCopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(g("genOut").textContent);
+    showToast("Copied to clipboard.");
+  } catch (e) {
+    showToast("Copy blocked by browser.");
+  }
+};
+function readCount() {
+  return Number(localStorage.getItem("sx_n") || "0");
+}
+
+function readHist() {
+  try {
+    const arr = JSON.parse(localStorage.getItem("sx_h") || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function updateCount() {
+  const n = readCount();
+  g("scanStat").textContent =
+    "Read-only edge check · " + n + " scan" + (n === 1 ? "" : "s") + " run in this browser";
+}
+
 function showHist() {
-  const h = JSON.parse(localStorage.getItem("sx_h") || "[]");
-  g("hist").innerHTML = h
+  const items = readHist();
+  g("hist").innerHTML = items
+    .slice(0, 6)
     .map(
       (d) =>
         '<span class="chip">' +
-        '<button type="button" class="chip-go" data-d="' + esc(d) + '">' + esc(d) + "</button>" +
-        '<button type="button" class="chip-x" data-x="' + esc(d) + '" aria-label="Remove ' + esc(d) + '">&times;</button>' +
+        '<button type="button" class="chip-go" data-d="' +
+        esc(d) +
+        '">' +
+        esc(d) +
+        "</button>" +
+        '<button type="button" class="chip-x" data-x="' +
+        esc(d) +
+        '" aria-label="Remove ' +
+        esc(d) +
+        '">&times;</button>' +
         "</span>"
     )
     .join("");
   g("hist").querySelectorAll(".chip-go").forEach((b) => {
-    b.onclick = () => { g("u").value = b.getAttribute("data-d"); g("sf").requestSubmit(); };
+    b.onclick = () => {
+      g("u").value = b.getAttribute("data-d");
+      g("sf").requestSubmit();
+    };
   });
   g("hist").querySelectorAll(".chip-x").forEach((b) => {
     b.onclick = (e) => {
       e.stopPropagation();
       const target = b.getAttribute("data-x");
-      localStorage.setItem("sx_h", JSON.stringify(JSON.parse(localStorage.getItem("sx_h") || "[]").filter((x) => x !== target)));
+      localStorage.setItem("sx_h", JSON.stringify(readHist().filter((x) => x !== target)));
       showHist();
     };
   });
 }
+
 updateCount();
 showHist();
 
@@ -350,9 +320,9 @@ g("sf").onsubmit = async (e) => {
     const d = await r.json();
     if (!r.ok || d.error) throw new Error(d.error || "Scan failed");
     last = d;
-    localStorage.setItem("sx_n", String(Number(localStorage.getItem("sx_n") || "0") + 1));
-    const old = JSON.parse(localStorage.getItem("sx_h") || "[]").filter((x) => x !== d.domain);
-    localStorage.setItem("sx_h", JSON.stringify([d.domain].concat(old).slice(0, 5)));
+    localStorage.setItem("sx_n", String(readCount() + 1));
+    const nextHist = [d.domain].concat(readHist().filter((x) => x !== d.domain)).slice(0, 6);
+    localStorage.setItem("sx_h", JSON.stringify(nextHist));
     updateCount();
     showHist();
     const auto = d.checks.filter((x) => x.status !== "manual");
@@ -362,9 +332,15 @@ g("sf").onsubmit = async (e) => {
     g("rc").classList.remove("h");
     g("acts").classList.remove("h");
     g("rt").textContent = "StederX Report: " + d.domain;
-    g("rs").textContent = ok + " passed · " + fl + " need fix · " + (d.checks.length - auto.length) + " manual review";
+    g("rs").textContent =
+      ok + " passed · " + fl + " need fix · " + (d.checks.length - auto.length) + " manual review";
     g("sc").textContent = pct + "/100";
-    const ln = ["StederX Website Audit — " + d.domain, "Score: " + pct + "/100 (" + ok + " passed, " + fl + " need fix)", ""];
+    g("fixLink").href = "/pricing?domain=" + encodeURIComponent(d.domain);
+    const ln = [
+      "StederX Website Audit — " + d.domain,
+      "Score: " + pct + "/100 (" + ok + " passed, " + fl + " need fix)",
+      ""
+    ];
     let ch = "";
     d.checks.forEach((x) => {
       ln.push("[" + x.status.toUpperCase() + "] " + x.name + ": " + x.detail);
@@ -388,9 +364,7 @@ g("sf").onsubmit = async (e) => {
     });
     rep = ln.join("\n");
     g("rl").innerHTML = ch;
-    g("directMail").href = mailHref("48-Hr Fix & Security Report ($149)");
     g("rc").scrollIntoView({ behavior: "smooth" });
-    showToast();
   } catch (err) {
     last = null;
     rep = "";
@@ -408,16 +382,12 @@ g("sf").onsubmit = async (e) => {
 
 g("cpR").onclick = async () => {
   if (!rep) return;
-  await navigator.clipboard.writeText(rep);
-  g("cpR").textContent = "Copied";
-  setTimeout(() => { g("cpR").textContent = "Copy report"; }, 1400);
-};
-g("dlR").onclick = () => {
-  if (!rep) return;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([rep], { type: "text/plain" }));
-  a.download = "stederx-" + last.domain + ".txt";
-  a.click();
+  try {
+    await navigator.clipboard.writeText(rep);
+    showToast("Copied to clipboard.");
+  } catch (e) {
+    showToast("Copy blocked by browser.");
+  }
 };
 </script>
 </body>
