@@ -125,7 +125,7 @@ pre{margin:10px 0;padding:12px;border-radius:10px;background:#181B20;color:#F9FA
 <form id="sf" class="card">
 <input id="u" class="inp" type="text" placeholder="Enter a domain name (e.g. example.com)" autocomplete="off" required>
 <button id="sb" type="submit" class="btn red" style="margin-top:12px">Scan Website</button>
-<button id="installBtn" type="button" class="btn alt h" style="margin-top:8px">Install StederX App</button>
+<button id="installBtn" type="button" class="btn alt" style="margin-top:8px">Install StederX App</button>
 </form>
 <div id="hist" class="chips"></div>
 <section id="rc" class="card h">
@@ -405,15 +405,14 @@ const isStandalone =
   window.matchMedia("(display-mode: standalone)").matches ||
   window.navigator.standalone === true;
 
+if (installBtn && isStandalone) {
+  installBtn.classList.add("h");
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  if (installBtn && !isStandalone) installBtn.classList.remove("h");
 });
-
-if (installBtn && isIos && !isStandalone) {
-  installBtn.classList.remove("h");
-}
 
 if (installBtn) {
   installBtn.onclick = async () => {
@@ -424,7 +423,11 @@ if (installBtn) {
       installBtn.classList.add("h");
       return;
     }
-    alert("On iPhone or iPad, tap Share and choose Add to Home Screen.");
+    if (isIos) {
+      alert("On iPhone or iPad, tap Share and choose Add to Home Screen.");
+      return;
+    }
+    alert("Tap the browser menu (⋮) and choose Add to home screen or Install app.");
   };
 }
 
