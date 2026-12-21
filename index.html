@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StederX — Deep Public Website Check</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#181B20">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
 header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
@@ -60,18 +63,18 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <body>
 <header>
 <a class="brand" href="#"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#181B20"/><path d="M24 11H14.5C12.6 11 11 12.6 11 14.5C11 16.4 12.6 18 14.5 18H21.5C23.4 18 25 19.6 25 21.5C25 23.4 23.4 25 21.5 25H12" stroke="#DE3723" stroke-width="3.2" stroke-linecap="round"/><circle cx="25" cy="11" r="2.2" fill="#FF8A3D"/></svg><span>StederX</span></a>
-<button id="mb" class="mb" type="button" aria-label="Menu">&#9776;</button>
+<button id="mb" class="mb" type="button" aria-label="Menu">☰</button>
 </header>
 <div id="ov" class="ov"></div>
 <nav id="drawer" aria-label="Navigation">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
 <div><div style="font-weight:800;font-size:18px">StederX</div><div style="font-size:12px;color:#9BA3B4">Public Audit &amp; Fix Utilities</div></div>
-<button id="mx" type="button" style="background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer">&#10005;</button>
+<button id="mx" type="button" style="background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer">✕</button>
 </div>
-<div class="acc open" style="--ac:#DE3723"><button type="button" class="acc-b"><span>Scanner</span><span>&#9662;</span></button><div class="acc-p"><a href="#sf">Run Public Audit</a><a href="#audit">Latest Scan Report</a><a href="#about">Read-Only Methodology</a></div></div>
-<div class="acc" style="--ac:#4C1D95"><button type="button" class="acc-b"><span>Tools &amp; Generators</span><span>&#9662;</span></button><div class="acc-p"><a href="#tools">Header &amp; DNS Generator</a><a href="#api">JSON API Endpoint (/api/scan)</a></div></div>
-<div class="acc" style="--ac:#1E3A8A"><button type="button" class="acc-b"><span>Fix Cheatsheets</span><span>&#9662;</span></button><div class="acc-p"><a href="#sheets">Cloudflare Transform Rules</a><a href="#sheets">Nginx &amp; Apache Headers</a><a href="#sheets">Next.js Config Snippet</a></div></div>
-<div class="acc" style="--ac:#14532D"><button type="button" class="acc-b"><span>Services &amp; Contact</span><span>&#9662;</span></button><div class="acc-p"><a href="pricing.html" id="navPlans">Packages &amp; Pricing</a><a href="#book">How It Works</a><a href="mailto:peter.stederx@gmail.com">peter.stederx@gmail.com</a></div></div>
+<div class="acc open" style="--ac:#DE3723"><button type="button" class="acc-b"><span>Scanner</span><span>▾</span></button><div class="acc-p"><a href="#sf">Run Public Audit</a><a href="#audit">Latest Scan Report</a><a href="#about">Read-Only Methodology</a></div></div>
+<div class="acc" style="--ac:#4C1D95"><button type="button" class="acc-b"><span>Tools &amp; Generators</span><span>▾</span></button><div class="acc-p"><a href="#tools">Header &amp; DNS Generator</a><a href="#api">JSON API Endpoint (/api/scan)</a></div></div>
+<div class="acc" style="--ac:#1E3A8A"><button type="button" class="acc-b"><span>Fix Cheatsheets</span><span>▾</span></button><div class="acc-p"><a href="#sheets">Cloudflare Transform Rules</a><a href="#sheets">Nginx &amp; Apache Headers</a><a href="#sheets">Next.js Config Snippet</a></div></div>
+<div class="acc" style="--ac:#14532D"><button type="button" class="acc-b"><span>Services &amp; Contact</span><span>▾</span></button><div class="acc-p"><a href="pricing.html" id="navPlans">Packages &amp; Pricing</a><a href="#book">How It Works</a><a href="mailto:peter.stederx@gmail.com">peter.stederx@gmail.com</a></div></div>
 </nav>
 <section class="hero">
 <svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true"><rect x="18" y="6" width="36" height="42" rx="10" fill="#181B20"/><path d="M36 14L46 18V27C46 33.5 41.7 38.4 36 40C30.3 38.4 26 33.5 26 27V18L36 14Z" stroke="#DE3723" stroke-width="2.6"/><path d="M32 27L35 30L41 24" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="4" fill="#FF8A3D"/><circle cx="62" cy="34" r="3.5" fill="#DE3723"/></svg>
@@ -146,7 +149,7 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 </div>
 <button id="fab" type="button">Ask StederX</button>
 <div id="bot" role="dialog" aria-label="StederX Guide">
-<div class="bh"><span>StederX Guide</span><button id="bx" type="button" style="background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer">&#10005;</button></div>
+<div class="bh"><span>StederX Guide</span><button id="bx" type="button" style="background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer">✕</button></div>
 <div id="bm"></div>
 <div id="bq">
 <button type="button" data-q="fail">What failed?</button>
@@ -419,6 +422,9 @@ g("dlR").onclick = () => {
   a.download = "stederx-" + last.domain + ".txt";
   a.click();
 };
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js");
+}
 </script>
 </body>
 </html>
