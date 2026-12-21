@@ -203,6 +203,105 @@ export default {
         headers: { "content-type": "text/html; charset=UTF-8" }
       });
     }
+    if (url.pathname === "/icon-192.png" || url.pathname === "/icon-512.png") {
+      const size = url.pathname === "/icon-512.png" ? 512 : 192;
+      const crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        crcTable[n] = c >>> 0;
+      }
+      const crc32 = (buf) => {
+        let c = 0xffffffff;
+        for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      const u32 = (v) => new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]);
+      const chunk = (type, data) => {
+        const t = new TextEncoder().encode(type);
+        const out = new Uint8Array(12 + data.length);
+        out.set(u32(data.length), 0);
+        out.set(t, 4);
+        out.set(data, 8);
+        const body = new Uint8Array(4 + data.length);
+        body.set(t, 0);
+        body.set(data, 4);
+        out.set(u32(crc32(body)), 8 + data.length);
+        return out;
+      };
+      const rowLen = 1 + size * 3;
+      const raw = new Uint8Array(rowLen * size);
+      const pad = Math.round(size * 0.28);
+      const stroke = Math.max(8, Math.round(size * 0.09));
+      const mid = Math.round(size / 2);
+      for (let y = 0; y < size; y++) {
+        const off = y * rowLen;
+        raw[off] = 0;
+        for (let x = 0; x < size; x++) {
+          const inX = x >= pad && x <= size - pad;
+          const topBar = inX && y >= pad && y < pad + stroke;
+          const midBar = inX && y >= mid - Math.floor(stroke / 2) && y < mid + Math.ceil(stroke / 2);
+          const botBar = inX && y > size - pad - stroke && y <= size - pad;
+          const leftLeg = x >= pad && x < pad + stroke && y >= pad && y <= mid;
+          const rightLeg = x > size - pad - stroke && x <= size - pad && y >= mid && y <= size - pad;
+          const red = topBar || midBar || botBar || leftLeg || rightLeg;
+          const p = off + 1 + x * 3;
+          raw[p] = red ? 0xde : 0x18;
+          raw[p + 1] = red ? 0x37 : 0x1b;
+          raw[p + 2] = red ? 0x23 : 0x20;
+        }
+      }
+      const cs = new CompressionStream("deflate");
+      const w = cs.writable.getWriter();
+      w.write(raw);
+      w.close();
+      const idat = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      const ihdr = new Uint8Array(13);
+      ihdr.set(u32(size), 0);
+      ihdr.set(u32(size), 4);
+      ihdr.set([8, 2, 0, 0, 0], 8);
+      const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+      const parts = [sig, chunk("IHDR", ihdr), chunk("IDAT", idat), chunk("IEND", new Uint8Array(0))];
+      const png = new Uint8Array(parts.reduce((a, b) => a + b.length, 0));
+      let pos = 0;
+      for (const part of parts) {
+        png.set(part, pos);
+        pos += part.length;
+      }
+      return new Response(png, {
+        headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" }
+      });
+    }
+    if (url.pathname === "/manifest.webmanifest") {
+      const manifest = {
+        id: "/",
+        name: "StederX",
+        short_name: "StederX",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        background_color: "#F6F7F9",
+        theme_color: "#181B20",
+        icons: [
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+        ]
+      };
+      return new Response(JSON.stringify(manifest), {
+        headers: { "content-type": "application/manifest+json; charset=utf-8" }
+      });
+    }
+    if (url.pathname === "/sw.js") {
+      const swCode = `self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",(e)=>e.waitUntil(self.clients.claim()));self.addEventListener("fetch",(e)=>e.respondWith(fetch(e.request)));`;
+      return new Response(swCode, {
+        headers: {
+          "content-type": "application/javascript; charset=utf-8",
+          "cache-control": "no-cache"
+        }
+      });
+    }
     return env.ASSETS.fetch(request);
   }
 };
