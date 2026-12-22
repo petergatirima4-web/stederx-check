@@ -8,24 +8,21 @@ const PLANS = {
     usd: "$149.00",
     kesAmount: 1950000,
     kesLabel: "KES 19,500",
-    turnaround: "Within 48 hours",
-    badge: "MOST POPULAR"
+    turnaround: "Within 48 hours"
   },
   "350": {
     name: "Full Web & API Audit",
     usd: "$350.00",
     kesAmount: 4575000,
     kesLabel: "KES 45,750",
-    turnaround: "3-5 business days",
-    badge: "FULL SCOPE"
+    turnaround: "3-5 business days"
   },
   "130": {
     name: "Dedicated 10-Hr QA Pilot",
     usd: "$130.00",
     kesAmount: 1700000,
     kesLabel: "KES 17,000",
-    turnaround: "Scheduled 10-hour sprint",
-    badge: "QA SPRINT"
+    turnaround: "Scheduled 10-hour sprint"
   }
 };
 
@@ -38,6 +35,177 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+async function sendTelegram(env, text) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const endpoint = "https://telegram.org" + "bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage";
+  await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text: text
+    })
+  });
+}
+
+const CHAT_WIDGET_HTML = `
+<style>
+  #sx-chat-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9999;
+    background: #c83e2b;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+  }
+  #sx-chat-btn:hover { background: #ad3322; }
+  #sx-chat-box {
+    position: fixed;
+    right: 20px;
+    bottom: 78px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(15,23,42,0.2);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #sx-chat-head {
+    background: #0f172a;
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  #sx-chat-close {
+    background: none;
+    border: none;
+    color: #cbd5e1;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  #sx-chat-msgs {
+    padding: 14px;
+    height: 270px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+    font-size: 13px;
+  }
+  .sx-msg {
+    padding: 10px 12px;
+    border-radius: 10px;
+    max-width: 86%;
+    line-height: 1.45;
+  }
+  .sx-bot { background: #fff; border: 1px solid #e2e8f0; color: #0f172a; align-self: flex-start; }
+  .sx-user { background: #c83e2b; color: #fff; align-self: flex-end; }
+  #sx-chat-form {
+    display: flex;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+  }
+  #sx-chat-input {
+    flex: 1;
+    border: none;
+    padding: 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  #sx-chat-send {
+    background: #c83e2b;
+    color: #fff;
+    border: none;
+    padding: 0 16px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+</style>
+<button id="sx-chat-btn" type="button">Ask StederX AI</button>
+<div id="sx-chat-box">
+  <div id="sx-chat-head">
+    <span>StederX 24/7 Security Advisor</span>
+    <button id="sx-chat-close" type="button">&times;</button>
+  </div>
+  <div id="sx-chat-msgs">
+    <div class="sx-msg sx-bot">Hi! Have questions about your scan results, what we fix, or which package fits your site? Ask me anything before paying.</div>
+  </div>
+  <form id="sx-chat-form">
+    <input id="sx-chat-input" type="text" placeholder="Ask about fixes, timeline, or pricing..." required />
+    <button id="sx-chat-send" type="submit">Send</button>
+  </form>
+</div>
+<script>
+(function() {
+  const btn = document.getElementById("sx-chat-btn");
+  const box = document.getElementById("sx-chat-box");
+  const closeBtn = document.getElementById("sx-chat-close");
+  const form = document.getElementById("sx-chat-form");
+  const input = document.getElementById("sx-chat-input");
+  const msgs = document.getElementById("sx-chat-msgs");
+
+  btn.addEventListener("click", () => {
+    box.style.display = box.style.display === "flex" ? "none" : "flex";
+  });
+  closeBtn.addEventListener("click", () => { box.style.display = "none"; });
+
+  function addBubble(text, cls) {
+    const div = document.createElement("div");
+    div.className = "sx-msg " + cls;
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    addBubble(q, "sx-user");
+    const typing = addBubble("Thinking...", "sx-bot");
+
+    const params = new URLSearchParams(window.location.search);
+    const domainInput = document.getElementById("domainInput");
+    const emailInput = document.getElementById("emailInput");
+    const domain = (domainInput && domainInput.value.trim()) || params.get("domain") || "";
+    const email = (emailInput && emailInput.value.trim()) || "";
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message: q, domain, email, page: window.location.pathname })
+      });
+      const data = await res.json();
+      typing.textContent = data.reply || "Our team is available 24/7—drop your email and domain and we will follow up right away.";
+    } catch (_) {
+      typing.textContent = "Connection issue—try again in a moment.";
+    }
+  });
+})();
+</script>
+`;
 function renderCheckoutPage(planId, domain) {
   const activeId = PLANS[planId] ? planId : "149";
   const plan = PLANS[activeId];
@@ -49,7 +217,8 @@ function renderCheckoutPage(planId, domain) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StederX — Checkout</title>
-<script src="${"https://js." + "paystack.co/v2/" + "inline.js"}"></script>  <style>
+  <script src="${"https://js." + "paystack.co/v2/" + "inline.js"}"></script>
+  <style>
     :root {
       --bg: #f8f9fa;
       --card: #ffffff;
@@ -93,11 +262,7 @@ function renderCheckoutPage(planId, domain) {
       place-items: center;
       font-size: 14px;
     }
-    .secure-tag {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .secure-tag { font-size: 12px; color: var(--muted); font-weight: 600; }
     .wrap {
       max-width: 1020px;
       margin: 28px auto;
@@ -107,9 +272,7 @@ function renderCheckoutPage(planId, domain) {
       gap: 24px;
       align-items: start;
     }
-    @media (max-width: 800px) {
-      .wrap { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; } }
     .box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -126,11 +289,7 @@ function renderCheckoutPage(planId, domain) {
       color: var(--muted);
       margin-bottom: 10px;
     }
-    .express-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
+    .express-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .exp-btn {
       padding: 11px 10px;
       border-radius: 8px;
@@ -144,27 +303,11 @@ function renderCheckoutPage(planId, domain) {
     .exp-btn.apple { background: #000; color: #fff; border-color: #000; }
     .exp-btn.mpesa { background: #16a34a; color: #fff; border-color: #16a34a; }
     .exp-btn:hover { opacity: 0.92; }
-    .divider {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 14px 0 4px;
-    }
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .divider { text-align: center; font-size: 12px; color: var(--muted); margin: 14px 0 4px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .sec-head h2 { font-size: 16px; font-weight: 700; }
     .sec-head a { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600; }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 5px;
-    }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
     input[type="text"], input[type="email"] {
       width: 100%;
       padding: 11px 12px;
@@ -185,86 +328,24 @@ function renderCheckoutPage(planId, domain) {
       align-items: center;
       cursor: pointer;
     }
-    .pm-item.active {
-      border-color: var(--accent);
-      background: #fff8f7;
-    }
+    .pm-item.active { border-color: var(--accent); background: #fff8f7; }
     .pm-left { display: flex; align-items: center; gap: 10px; }
-    .tag {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: #0f172a;
-      color: #fff;
-    }
+    .tag { font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 4px; background: #0f172a; color: #fff; }
     .tag.green { background: #16a34a; }
     .pm-name { font-size: 14px; font-weight: 600; }
     .pm-sub { font-size: 12px; color: var(--muted); }
-    .summary-item {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .item-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background: #0f172a;
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-      flex-shrink: 0;
-    }
+    .summary-item { display: flex; gap: 12px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .item-icon { width: 44px; height: 44px; border-radius: 8px; background: #0f172a; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
     .item-info { flex: 1; }
     .item-title { font-size: 14px; font-weight: 700; }
     .item-meta { font-size: 12px; color: var(--muted); }
     .item-price { font-size: 15px; font-weight: 700; }
-    .line {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: #334155;
-      padding: 6px 0;
-    }
-    .line.total {
-      border-top: 1px solid var(--border);
-      margin-top: 10px;
-      padding-top: 14px;
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .cta {
-      width: 100%;
-      margin-top: 16px;
-      padding: 14px 16px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .line { display: flex; justify-content: space-between; font-size: 13px; color: #334155; padding: 6px 0; }
+    .line.total { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 14px; font-size: 17px; font-weight: 800; color: var(--text); }
+    .cta { width: 100%; margin-top: 16px; padding: 14px 16px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .cta:hover { background: var(--accent-hover); }
-    .err {
-      font-size: 12px;
-      color: #b91c1c;
-      margin-top: 10px;
-      min-height: 16px;
-    }
-    .fine {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 12px;
-      line-height: 1.45;
-    }
+    .err { font-size: 12px; color: #b91c1c; margin-top: 10px; min-height: 16px; }
+    .fine { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -373,13 +454,17 @@ function renderCheckoutPage(planId, domain) {
 
       <button id="payBtn" class="cta" type="button">Complete Order &bull; ${escapeHtml(plan.usd)}</button>
       <div id="statusMsg" class="err"></div>
-      <p class="fine">By completing this order, you confirm you own or have written authorization to test the submitted domain.</p>
+      <p class="fine">Not sure which plan fits? Tap "Ask StederX AI" at the bottom right before paying.</p>
     </div>
   </div>
+
+  ${CHAT_WIDGET_HTML}
+
   <script>
     const PK = ${JSON.stringify(PAYSTACK_PUBLIC_KEY)};
     const KES_AMOUNT = ${plan.kesAmount};
     const PLAN_NAME = ${JSON.stringify(plan.name)};
+    const PLAN_USD = ${JSON.stringify(plan.usd)};
     let selectedChannel = "card";
 
     document.querySelectorAll(".pm-item").forEach((item) => {
@@ -431,7 +516,18 @@ function renderCheckoutPage(planId, domain) {
         },
         onSuccess: (tx) => {
           statusEl.style.color = "#16a34a";
-          statusEl.textContent = "Payment received! Reference: " + tx.reference + ". Check your email for receipt.";
+          statusEl.textContent = "Payment received! Ref: " + tx.reference + ". Check your email.";
+          fetch("/api/notify", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              type: "PAYMENT",
+              plan: PLAN_NAME + " (" + PLAN_USD + ")",
+              domain: domainVal,
+              email: email,
+              ref: tx.reference
+            })
+          }).catch(() => {});
         },
         onCancel: () => {
           statusEl.style.color = "#64748b";
@@ -448,13 +544,68 @@ function renderCheckoutPage(planId, domain) {
 </body>
 </html>`;
 }
-
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/scan") {
       return onRequestGet({ request, env, ctx });
+    }
+
+    if (url.pathname === "/api/notify" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const msg =
+          "💰 NEW PAYMENT ON STEDERX\n" +
+          "Plan: " + (body.plan || "") + "\n" +
+          "Domain: " + (body.domain || "") + "\n" +
+          "Email: " + (body.email || "") + "\n" +
+          "Ref: " + (body.ref || "");
+        ctx.waitUntil(sendTelegram(env, msg));
+        return Response.json({ ok: true });
+      } catch (e) {
+        return Response.json({ ok: false }, { status: 400 });
+      }
+    }
+
+    if (url.pathname === "/api/chat" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const userMsg = String(body.message || "").slice(0, 800);
+        const domain = String(body.domain || "not specified");
+        const email = String(body.email || "not provided");
+        const page = String(body.page || "/");
+
+        ctx.waitUntil(
+          sendTelegram(
+            env,
+            "🔥 STEDERX LEAD CHAT\nPage: " + page + "\nDomain: " + domain + "\nEmail: " + email + "\nMessage: " + userMsg
+          )
+        );
+
+        const systemPrompt =
+          "You are the 24/7 AI Security & QA Advisor for StederX. Explain website security header findings (HSTS, CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy) and QA testing in plain, helpful English so founders understand the risk before buying. " +
+          "Our 3 packages: (1) 48-Hr Fix & Security Report ($149) - copy-paste server/Cloudflare/DNS patches + re-scan verification within 48 hours; (2) Full Web & API Audit ($350) - deep manual testing of logged-in flows, permissions, and APIs in 3-5 business days; (3) Dedicated 10-Hr QA Pilot ($130) - 10 hours of manual bug & checkout testing. " +
+          "Keep answers concise (3-5 short sentences), helpful, and invite them to drop their email or complete checkout when ready. Visitor context — Domain: " + domain + ", Page: " + page + ".";
+
+        let reply = "We fix missing security headers, broken checkout flows, and API flaws within 48 hours ($149) or run a Full Web & API Audit ($350). Drop your domain and email and we will get started right away.";
+        if (env.AI) {
+          const aiRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userMsg }
+            ]
+          });
+          if (aiRes && aiRes.response) {
+            reply = aiRes.response;
+          }
+        }
+        return Response.json({ reply });
+      } catch (err) {
+        return Response.json({
+          reply: "Ask me anything about your scan report, turnaround time, or which StederX package fits your site."
+        });
+      }
     }
 
     if (url.pathname === "/checkout") {
@@ -468,6 +619,19 @@ export default {
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    const contentType = assetRes.headers.get("content-type") || "";
+    if (contentType.includes("text/html")) {
+      const html = await assetRes.text();
+      const injected = html.includes("</body>")
+        ? html.replace("</body>", CHAT_WIDGET_HTML + "</body>")
+        : html + CHAT_WIDGET_HTML;
+      return new Response(injected, {
+        status: assetRes.status,
+        headers: assetRes.headers
+      });
+    }
+
+    return assetRes;
   }
 };
