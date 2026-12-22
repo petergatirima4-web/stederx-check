@@ -1,6 +1,6 @@
 import { onRequestGet } from "./functions/api/scan.js";
 
-const PAYSTACK_PUBLIC_KEY = "YOUR_PAYSTACK_PUBLIC_KEY";
+const PAYSTACK_PUBLIC_KEY = "pk_live_a5f685e255b7bad308f19148dbf90e899986a63c";
 
 const PLANS = {
   "149": {
