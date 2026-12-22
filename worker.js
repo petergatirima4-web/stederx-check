@@ -10,17 +10,20 @@ const PLANS = {
   "149": {
     name: "48-Hr Fix & Security Report",
     price: "$149",
-    delivery: "Within 48 hours"
+    turnaround: "Within 48 hours",
+    desc: "Copy-paste header, DNS, and cookie patches plus re-scan proof."
   },
   "350": {
     name: "Full Web & API Audit",
     price: "$350",
-    delivery: "3-5 business days"
+    turnaround: "3-5 business days",
+    desc: "Logged-in flow testing, role permissions, API endpoints, and report."
   },
   "130": {
     name: "Dedicated 10-Hr QA Pilot",
     price: "$130",
-    delivery: "Within 5 business days"
+    turnaround: "Scheduled 10-hour sprint",
+    desc: "Manual bug hunts across checkout, mobile views, and AI outputs."
   }
 };
 
@@ -253,7 +256,7 @@ function renderCheckoutPage(planId, domain) {
       <div>
         <div class="card">
           <h2>Review Order Details</h2>
-          <p class="sub">${escapeHtml(plan.name)} &bull; Delivery: ${escapeHtml(plan.delivery)}</p>
+          <p class="sub">${escapeHtml(plan.name)} &bull; Delivery: ${escapeHtml(plan.turnaround)}</p>
 
           <label for="domainInput">Website domain to review</label>
           <input id="domainInput" type="text" value="${safeDomain}" placeholder="example.com" />
@@ -264,7 +267,7 @@ function renderCheckoutPage(planId, domain) {
 
         <div class="card">
           <h2>Payment Method</h2>
-          <p class="sub">Encrypted checkout with bank 3D Secure protection.</p>
+          <p class="sub">Encrypted StederX checkout with bank 3D Secure protection.</p>
 
           <label class="method selected">
             <div class="method-left">
@@ -321,7 +324,7 @@ function renderCheckoutPage(planId, domain) {
           </div>
           <div class="row">
             <span>Delivery</span>
-            <span>${escapeHtml(plan.delivery)}</span>
+            <span>${escapeHtml(plan.turnaround)}</span>
           </div>
           <div class="row total">
             <span>Estimated total</span>
@@ -335,7 +338,6 @@ function renderCheckoutPage(planId, domain) {
       </div>
     </div>
   </main>
-
   <script>
     const PAY_URL = ${JSON.stringify(payUrl)};
     document.querySelectorAll(".method").forEach((el) => {
@@ -372,9 +374,14 @@ function renderCheckoutPage(planId, domain) {
 </body>
 </html>`;
 }
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/api/scan") {
+      return onRequestGet({ request, env, ctx });
+    }
 
     if (url.pathname === "/checkout") {
       const plan = url.searchParams.get("plan") || "149";
@@ -385,82 +392,6 @@ export default {
           "cache-control": "no-store"
         }
       });
-    }
-
-    if (url.pathname === "/api/scan") {
-      const target = url.searchParams.get("url") || "";
-      if (!target) {
-        return Response.json({ error: "Missing url parameter" }, { status: 400 });
-      }
-      let normalized = target.trim();
-      if (!/^https?:\/\//i.test(normalized)) {
-        normalized = "https://" + normalized;
-      }
-      try {
-        const parsed = new URL(normalized);
-        const start = Date.now();
-        const res = await fetch(parsed.toString(), {
-          redirect: "follow",
-          headers: { "User-Agent": "StederX-Scanner/1.0" }
-        });
-        const elapsedMs = Date.now() - start;
-        const headersObj = {};
-        res.headers.forEach((v, k) => {
-          headersObj[k.toLowerCase()] = v;
-        });
-
-        const checks = [
-          {
-            id: "hsts",
-            name: "Strict-Transport-Security",
-            pass: Boolean(headersObj["strict-transport-security"]),
-            value: headersObj["strict-transport-security"] || "Missing"
-          },
-          {
-            id: "csp",
-            name: "Content-Security-Policy",
-            pass: Boolean(headersObj["content-security-policy"]),
-            value: headersObj["content-security-policy"] ? "Present" : "Missing"
-          },
-          {
-            id: "xfo",
-            name: "X-Frame-Options",
-            pass: Boolean(headersObj["x-frame-options"]),
-            value: headersObj["x-frame-options"] || "Missing"
-          },
-          {
-            id: "xcto",
-            name: "X-Content-Type-Options",
-            pass: (headersObj["x-content-type-options"] || "").toLowerCase() === "nosniff",
-            value: headersObj["x-content-type-options"] || "Missing"
-          },
-          {
-            id: "referrer",
-            name: "Referrer-Policy",
-            pass: Boolean(headersObj["referrer-policy"]),
-            value: headersObj["referrer-policy"] || "Missing"
-          },
-          {
-            id: "permissions",
-            name: "Permissions-Policy",
-            pass: Boolean(headersObj["permissions-policy"]),
-            value: headersObj["permissions-policy"] || "Missing"
-          }
-        ];
-
-        return Response.json({
-          url: parsed.toString(),
-          hostname: parsed.hostname,
-          status: res.status,
-          elapsedMs,
-          checks
-        });
-      } catch (err) {
-        return Response.json(
-          { error: "Could not reach target URL", detail: String(err) },
-          { status: 502 }
-        );
-      }
     }
 
     return env.ASSETS.fetch(request);
