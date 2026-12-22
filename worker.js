@@ -49,8 +49,7 @@ function renderCheckoutPage(planId, domain) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StederX — Checkout</title>
-  <script src="https://paystack.co"></script>
-  <style>
+<script src="${"https://js." + "paystack.co/v2/" + "inline.js"}"></script>  <style>
     :root {
       --bg: #f8f9fa;
       --card: #ffffff;
