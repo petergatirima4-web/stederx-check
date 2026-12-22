@@ -1,9 +1,9 @@
 import { onRequestGet } from "./functions/api/scan.js";
 
 const PAY_LINKS = {
-  "149": "https://paystack.shop",
-  "350": "https://paystack.shop",
-  "130": "https://paystack.shop"
+  "149": "https://paystack.shop" + "/pay/stederx-149",
+  "350": "https://paystack.shop" + "/pay/6vorek9r3j",
+  "130": "https://paystack.shop" + "/pay/7-x9ei9bhu"
 };
 
 const PLANS = {
