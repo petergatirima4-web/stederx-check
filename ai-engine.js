@@ -52,7 +52,7 @@ export async function handleAiChat(request, env) {
 
   try {
     const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const path = "/v1beta/models/gemini-2.5-flash:generateContent";
+    const path = "/v1beta/models/gemini-3.1-flash-lite-preview:generateContent";
     const endpoint = new URL("https://" + host + path);
     endpoint.searchParams.set("key", env.GEMINI_API_KEY.trim());
 
