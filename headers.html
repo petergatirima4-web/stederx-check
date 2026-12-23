@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StederX — HTTP Security Headers Scanner</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: #263147;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --orange: #f97316;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --neutral: #696E76;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    nav button, nav a { background: none; border: none; color: var(--muted); font-size: 0.9rem; cursor: pointer; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+    nav button.active, nav button:hover, nav a:hover { color: var(--text); background: var(--surface-2); }
+    .hero { background: linear-gradient(180deg, #131c31 0%, var(--bg) 100%); padding: 32px 16px; text-align: center; border-bottom: 1px solid var(--border); }
+    .hero h1 { font-size: 1.65rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+    .scan-box { max-width: 680px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; }
+    .scan-box input[type="text"] { flex: 1; min-width: 210px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; }
+    .scan-box button { padding: 12px 22px; border-radius: 8px; border: none; background: var(--accent); color: #06101d; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .scan-box button:disabled { opacity: 0.6; cursor: wait; }
+    .scan-options { max-width: 680px; margin: 12px auto 0; display: flex; justify-content: center; gap: 18px; font-size: 0.88rem; color: var(--muted); }
+    .scan-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .container { max-width: 1060px; margin: 24px auto; padding: 0 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+    .card-head { background: var(--surface-2); padding: 12px 16px; font-weight: 700; font-size: 0.95rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .list-row:last-child { border-bottom: none; }
+    .site-link { color: var(--accent); cursor: pointer; text-decoration: none; }
+    .grade-pill { font-weight: 800; padding: 2px 9px; border-radius: 5px; font-size: 0.85rem; min-width: 32px; text-align: center; }
+    .g-Ap, .g-A { background: rgba(34,197,94,0.18); color: var(--green); }
+    .g-B, .g-C { background: rgba(234,179,8,0.18); color: var(--yellow); }
+    .g-D, .g-E { background: rgba(249,115,22,0.18); color: var(--orange); }
+    .g-F { background: rgba(239,68,68,0.18); color: var(--red); }
+    .g-R { background: rgba(156,163,175,0.18); color: var(--muted); }
+    #reportSection { display: none; margin-bottom: 24px; }
+    .report-top { display: flex; align-items: center; gap: 18px; padding: 18px; flex-wrap: wrap; }
+    .big-grade { width: 80px; height: 80px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 900; }
+    .meta-table td { padding: 4px 12px 4px 0; font-size: 0.9rem; }
+    .meta-label { color: var(--muted); font-weight: 600; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 18px; }
+    .h-badge { padding: 6px 12px; border-radius: 6px; font-size: 0.84rem; font-weight: 700; }
+    .h-green { background: rgba(34,197,94,0.18); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
+    .h-red { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+    .h-yellow { background: rgba(234,179,8,0.18); color: var(--yellow); border: 1px solid rgba(234,179,8,0.4); }
+    .h-blue { background: rgba(59,130,246,0.18); color: var(--blue); border: 1px solid rgba(59,130,246,0.4); }
+    .h-neutral { background: rgba(105,110,118,0.2); color: #d1d5db; border: 1px solid #4b5563; }
+    .detail-item { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-title { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .detail-val { font-family: monospace; font-size: 0.82rem; background: var(--bg); padding: 8px; border-radius: 6px; word-break: break-all; margin: 6px 0; color: #cbd5e1; }
+    .detail-info { font-size: 0.88rem; color: var(--muted); }
+    pre { background: var(--bg); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; color: #a5f3fc; }
+    .cta-banner { background: linear-gradient(90deg, #0f2942 0%, #162238 100%); border: 1px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .cta-banner a { background: var(--accent); color: #06101d; padding: 9px 16px; border-radius: 6px; font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+    .error-msg { background: rgba(239,68,68,0.15); border: 1px solid var(--red); color: #fca5a5; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/headers" class="brand">Steder<span>X</span> Header Scanner</a>
+  <nav>
+    <button class="active" onclick="switchTab('scanner', this)">Scanner</button>
+    <button onclick="switchTab('faq', this)">FAQ</button>
+    <button onclick="switchTab('docs', this)">API Docs</button>
+    <a href="/">← Back to Full Audit</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Scan Your HTTP Security Headers</h1>
+  <p>Instant A+ to F security header grading, raw response inspection, and missing header analysis.</p>
+  <form class="scan-box" onsubmit="runScan(event)">
+    <input type="text" id="targetInput" placeholder="Enter domain or URL (e.g. example.com)" required />
+    <button type="submit" id="scanBtn">Scan</button>
+  </form>
+  <div class="scan-options">
+    <label><input type="checkbox" id="hideCheck" /> Hide results</label>
+    <label><input type="checkbox" id="redirectCheck" checked /> Follow redirects</label>
+  </div>
+</section>
+<div class="container">
+  <div id="errorBox" class="error-msg"></div>
+
+  <div id="tab-scanner" class="view active">
+    <div id="reportSection" class="card">
+      <div class="card-head">
+        <span>Security Report Summary</span>
+        <span id="repTimestamp" style="font-weight:400; color:var(--muted); font-size:0.82rem;"></span>
+      </div>
+      <div class="report-top">
+        <div id="repGradeBox" class="big-grade g-F">F</div>
+        <table class="meta-table">
+          <tr><td class="meta-label">Site:</td><td id="repSite">—</td></tr>
+          <tr><td class="meta-label">Final URL:</td><td id="repFinalUrl">—</td></tr>
+          <tr><td class="meta-label">Grade Cap:</td><td id="repGradeCap">—</td></tr>
+        </table>
+      </div>
+      <div id="repBadges" class="badge-row"></div>
+
+      <div id="fixCta" class="cta-banner" style="display:none;">
+        <div>
+          <strong>Missing critical security headers?</strong>
+          <div style="font-size:0.88rem; color:var(--muted);">Get our 48-Hr Fix &amp; Hardening Package to bring this site to an A/A+ grade.</div>
+        </div>
+        <a id="fixCtaLink" href="/#pricing">Fix Headers ($149)</a>
+      </div>
+
+      <div class="card-head">Missing Headers &amp; Warnings</div>
+      <div id="repMissing"></div>
+
+      <div class="card-head">Upcoming &amp; Additional Headers</div>
+      <div id="repAdditional"></div>
+
+      <div class="card-head">Raw Response Headers</div>
+      <div id="repRaw"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">Grand Totals</div>
+        <div id="totalsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">Recent Scans</div>
+        <div id="recentList"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">Hall of Fame (A+ / A)</div>
+        <div id="fameList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">Hall of Shame (F)</div>
+        <div id="shameList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-faq" class="view">
+    <div class="card">
+      <div class="card-head">Frequently Asked Questions</div>
+      <div class="detail-item">
+        <div class="detail-title">What does my score mean?</div>
+        <div class="detail-info">Your grade (A+ down to F) reflects how many critical HTTP security response headers your server sends and whether they are safely configured.</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-title">What does the "R" grade mean?</div>
+        <div class="detail-info">An R grade means the URL responded with an HTTP redirect (301/302/307/308) while "Follow redirects" was unchecked. Enable "Follow redirects" to grade the destination page.</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-title">How do I get an A+ grade?</div>
+        <div class="detail-info">Configure all 6 core headers (Strict-Transport-Security, Content-Security-Policy without unsafe-inline, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy) plus at least one modern isolation/reporting header (COOP, COEP, CORP, NEL, or Report-To).</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-title">What do the blue headers mean?</div>
+        <div class="detail-info">Blue headers (like Server or X-Powered-By) indicate metadata that leaks information about your backend software stack and should be stripped or masked.</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-title">How can I identify StederX scans in my server logs?</div>
+        <div class="detail-info">Our scanner sends the User-Agent identifier <code>StederX-HeaderScanner/1.0</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-docs" class="view">
+    <div class="card">
+      <div class="card-head">StederX Header Scanner API Documentation</div>
+      <div class="detail-item">
+        <div class="detail-title">Endpoint</div>
+        <div class="detail-val">GET /api/headers?q=example.com&amp;hide=off&amp;followRedirects=on</div>
+        <div class="detail-info">
+          <p><strong>q</strong> (Required): Domain or full URL to scan.</p>
+          <p><strong>hide</strong> (Optional): <code>on</code> or <code>off</code>. Hides scan from Recent Scans and leaderboards.</p>
+          <p><strong>followRedirects</strong> (Optional): <code>on</code> or <code>off</code>. Follows HTTP redirects automatically when on.</p>
+        </div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-title">Example JSON Response</div>
+        <pre>{
+  "status": "good",
+  "summary": {
+    "site": "example.com",
+    "grade": "A",
+    "gradeCap": "A+",
+    "timestamp": "Wed, 23 Dec 2026 09:30:00 GMT",
+    "headers": {
+      "Strict-Transport-Security": "green",
+      "Content-Security-Policy": "green",
+      "X-Frame-Options": "green",
+      "X-Content-Type-Options": "green",
+      "Referrer-Policy": "green",
+      "Permissions-Policy": "green"
+    }
+  },
+  "rawHeaders": [
+    { "key": "HTTP", "value": "200", "colour": "#696E76" }
+  ],
+  "missingHeaders": [],
+  "validationErrors": {},
+  "upcomingHeaders": {},
+  "additionalInformation": {}
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const LOCAL_KEY = "sx_headers_local_stats";
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  function gradeClass(g) {
+    if (g === "A+") return "g-Ap";
+    return "g-" + (g || "F");
+  }
+
+  function quickScan(domain) {
+    document.getElementById("targetInput").value = domain;
+    switchTab("scanner", document.querySelector("nav button"));
+    runScan();
+  }
+
+  async function runScan(e) {
+    if (e) e.preventDefault();
+    const q = document.getElementById("targetInput").value.trim();
+    if (!q) return;
+
+    const hide = document.getElementById("hideCheck").checked ? "on" : "off";
+    const follow = document.getElementById("redirectCheck").checked ? "on" : "off";
+    const btn = document.getElementById("scanBtn");
+    const errBox = document.getElementById("errorBox");
+
+    errBox.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Scanning...";
+
+    try {
+      const res = await fetch(`/api/headers?q=${encodeURIComponent(q)}&hide=${hide}&followRedirects=${follow}`);
+      const data = await res.json();
+
+      if (!res.ok || data.status !== "good") {
+        throw new Error(data.message || "Scan failed.");
+      }
+
+      renderReport(data);
+      if (hide === "off") updateLocalStats(data.summary);
+      loadStats();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Scan";
+    }
+  }
+
+  function renderReport(data) {
+    const s = data.summary;
+    const sec = document.getElementById("reportSection");
+    sec.style.display = "block";
+
+    const gBox = document.getElementById("repGradeBox");
+    gBox.textContent = s.grade;
+    gBox.className = "big-grade " + gradeClass(s.grade);
+
+    document.getElementById("repSite").textContent = s.site;
+    document.getElementById("repFinalUrl").textContent = s.finalUrl;
+    document.getElementById("repGradeCap").textContent = s.gradeCap;
+    document.getElementById("repTimestamp").textContent = s.timestamp;
+
+    const badges = document.getElementById("repBadges");
+    badges.innerHTML = "";
+    for (const [name, col] of Object.entries(s.headers || {})) {
+      const span = document.createElement("span");
+      span.className = `h-badge h-${col}`;
+      span.textContent = `${col === "green" ? "✓" : col === "yellow" ? "!" : "✕"} ${name}`;
+      badges.appendChild(span);
+    }
+
+    const cta = document.getElementById("fixCta");
+    if (["B", "C", "D", "E", "F"].includes(s.grade)) {
+      cta.style.display = "flex";
+      document.getElementById("fixCtaLink").href = `/?domain=${encodeURIComponent(s.site)}#pricing`;
+    } else {
+      cta.style.display = "none";
+    }
+
+    const missDiv = document.getElementById("repMissing");
+    missDiv.innerHTML = "";
+    (data.missingHeaders || []).forEach(h => {
+      missDiv.innerHTML += `<div class="detail-item"><div class="detail-title" style="color:var(--red);">Missing: ${h}</div><div class="detail-info">This security header was not returned by the server.</div></div>`;
+    });
+    for (const [k, msg] of Object.entries(data.validationErrors || {})) {
+      missDiv.innerHTML += `<div class="detail-item"><div class="detail-title" style="color:var(--yellow);">Warning: ${k}</div><div class="detail-info">${msg}</div></div>`;
+    }
+    if (!missDiv.innerHTML) {
+      missDiv.innerHTML = `<div class="detail-item"><div class="detail-info">No missing core security headers or validation warnings.</div></div>`;
+    }
+
+    const addDiv = document.getElementById("repAdditional");
+    addDiv.innerHTML = "";
+    for (const [k, obj] of Object.entries(data.upcomingHeaders || {})) {
+      addDiv.innerHTML += `<div class="detail-item"><div class="detail-title" style="color:var(--green);">Upcoming Header Active: ${k}</div><div class="detail-val">${obj.value}</div><div class="detail-info">${obj.info}</div></div>`;
+    }
+    for (const [k, obj] of Object.entries(data.additionalInformation || {})) {
+      addDiv.innerHTML += `<div class="detail-item"><div class="detail-title" style="color:var(--blue);">Info / Stack Leak: ${k}</div><div class="detail-val">${obj.value}</div><div class="detail-info">${obj.info}</div></div>`;
+    }
+    if (!addDiv.innerHTML) {
+      addDiv.innerHTML = `<div class="detail-item"><div class="detail-info">No extra upcoming headers or server stack leaks detected.</div></div>`;
+    }
+
+    const rawDiv = document.getElementById("repRaw");
+    rawDiv.innerHTML = "";
+    (data.rawHeaders || []).forEach(item => {
+      const badgeCls = item.colour === "green" ? "h-green" : item.colour === "blue" ? "h-blue" : item.colour === "yellow" ? "h-yellow" : "h-neutral";
+      rawDiv.innerHTML += `<div class="detail-item"><div class="detail-title"><span class="h-badge ${badgeCls}">${item.key}</span></div><div class="detail-val">${item.value}</div>${item.info ? `<div class="detail-info">${item.info}</div>` : ""}</div>`;
+    });
+  }
+
+  function updateLocalStats(summary) {
+    const stats = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null") || {
+      totals: { "A+": 0, "A": 0, "B": 0, "C": 0, "D": 0, "E": 0, "F": 0, "R": 0, "Total": 0 },
+      recent: [],
+      hallOfFame: [],
+      hallOfShame: []
+    };
+    const g = summary.grade;
+    if (stats.totals[g] !== undefined) stats.totals[g] += 1;
+    stats.totals.Total += 1;
+    const entry = { site: summary.site, grade: g };
+    stats.recent = [entry, ...stats.recent.filter(i => i.site !== entry.site)].slice(0, 10);
+    if (g === "A+" || g === "A") stats.hallOfFame = [entry, ...stats.hallOfFame.filter(i => i.site !== entry.site)].slice(0, 10);
+    if (g === "F") stats.hallOfShame = [entry, ...stats.hallOfShame.filter(i => i.site !== entry.site)].slice(0, 10);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(stats));
+  }
+
+  async function loadStats() {
+    let stats = null;
+    try {
+      const res = await fetch("/api/headers/stats");
+      const serverStats = await res.json();
+      if (serverStats && serverStats.totals && serverStats.totals.Total > 0) {
+        stats = serverStats;
+      }
+    } catch {}
+
+    if (!stats) {
+      stats = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null") || {
+        totals: { "A+": 0, "A": 0, "B": 0, "C": 0, "D": 0, "E": 0, "F": 0, "R": 0, "Total": 0 },
+        recent: [],
+        hallOfFame: [],
+        hallOfShame: []
+      };
+    }
+
+    const grades = ["A+", "A", "B", "C", "D", "E", "F", "R"];
+    const totDiv = document.getElementById("totalsList");
+    totDiv.innerHTML = grades.map(g => `<div class="list-row"><span class="grade-pill ${gradeClass(g)}">${g}</span><strong>${(stats.totals[g] || 0).toLocaleString()}</strong></div>`).join("") + `<div class="list-row" style="background:var(--surface-2);"><strong>Total Scans</strong><strong>${(stats.totals.Total || 0).toLocaleString()}</strong></div>`;
+
+    renderSiteList("recentList", stats.recent);
+    renderSiteList("fameList", stats.hallOfFame);
+    renderSiteList("shameList", stats.hallOfShame);
+  }
+
+  function renderSiteList(elId, items) {
+    const el = document.getElementById(elId);
+    if (!items || !items.length) {
+      el.innerHTML = `<div class="list-row" style="color:var(--muted);">No public scans recorded yet. Run a scan above!</div>`;
+      return;
+    }
+    el.innerHTML = items.map(i => `<div class="list-row"><a class="site-link" onclick="quickScan('${i.site}')">${i.site}</a><span class="grade-pill ${gradeClass(i.grade)}">${i.grade}</span></div>`).join("");
+  }
+
+  loadStats();
+</script>
+</body>
+</html>
