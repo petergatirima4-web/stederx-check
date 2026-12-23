@@ -1,4 +1,4 @@
-// ai-engine.js — Gemini 3.1 Flash-Lite + Automatic Telegram Lead Alerts
+// ai-engine.js — Gemini 3.1 Flash-Lite + Working Telegram Lead Alerts
 
 const SYSTEM_PROMPT = `You are the StederX Security Assistant. Talk naturally, warmly, and clearly like ChatGPT—friendly, sharp, and human (never robotic).
 
@@ -14,7 +14,8 @@ STRICT BOUNDARIES & BEHAVIOR:
    - $149 — 48-Hour Fix & Security Report (full security header implementation & A/A+ verification)
    - $350 — Full Web & API Security Audit + Hardening (deep vulnerability audit & fixes)
    - Tell them they can tap any package card right below the chat to book immediately.
-5. Keep replies conversational, concise (2–3 short paragraphs max), and easy to read.`;
+5. Keep replies conversational, concise (2–3 short paragraphs max), and easy to read.
+6. Write in clean plain text only—never use markdown asterisks like **bold** or *italics*.`;
 
 export async function handleAiChat(request, env) {
   if (request.method !== "POST") {
@@ -44,8 +45,9 @@ export async function handleAiChat(request, env) {
     contents.push({ role: "user", parts: [{ text: "Hi" }] });
   }
 
-  // Detect email or phone/WhatsApp number in the latest user message and alert Telegram
-  const latestUserMsg = [...contents].reverse().find(c => c.role === "user")?.parts?.[0]?.text || "";
+  // Grab the latest user message properly and send Telegram alert if email or phone is shared
+  const lastUserTurn = [...contents].reverse().find((c) => c.role === "user");
+  const latestUserMsg = lastUserTurn && lastUserTurn.parts && lastUserTurn.parts[0] ? lastUserTurn.parts[0].text : "";
   await notifyLeadIfContactShared(env, latestUserMsg, scanContext);
 
   if (!env || !env.GEMINI_API_KEY) {
@@ -80,17 +82,19 @@ export async function handleAiChat(request, env) {
     });
 
     const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    const candidate = data && data.candidates && data.candidates[0];
+    const part = candidate && candidate.content && candidate.content.parts && candidate.content.parts[0];
+    const reply = part && part.text ? part.text.trim() : "";
 
     if (!res.ok || !reply) {
-      const reason = data?.error?.message || `HTTP ${res.status}`;
+      const reason = (data && data.error && data.error.message) || `HTTP ${res.status}`;
       return json({ reply: `Gemini notice (${reason}) — check your GEMINI_API_KEY in Cloudflare settings.` });
     }
 
     return json({ reply });
   } catch (err) {
     return json({
-      reply: `Connection error: ${err?.message || "unknown"}`
+      reply: `Connection error: ${(err && err.message) || "unknown"}`
     });
   }
 }
@@ -103,15 +107,17 @@ async function notifyLeadIfContactShared(env, messageText, scanContext) {
 
   if (!emailMatch && !phoneMatch) return;
 
+  const token = String(env.TELEGRAM_BOT_TOKEN).trim();
+  const chatId = String(env.TELEGRAM_CHAT_ID).trim();
   const tgHost = ["api", "telegram", "org"].join(".");
-  const tgUrl = `https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`;
+  const tgUrl = `https://${tgHost}/bot${token}/sendMessage`;
 
   const alertText = [
-    "🔥 *New StederX AI Chat Lead*",
-    scanContext ? `🌐 *Scan:* ${scanContext}` : "🌐 *Scan:* Direct chat visitor",
-    emailMatch ? `📧 *Email:* ${emailMatch[0]}` : "",
-    phoneMatch ? `📱 *Phone/WhatsApp:* ${phoneMatch[0]}` : "",
-    `💬 *Message:* ${messageText.slice(0, 300)}`
+    "New StederX AI Chat Lead",
+    scanContext ? `Scan: ${scanContext}` : "Scan: Direct chat visitor",
+    emailMatch ? `Email: ${emailMatch[0]}` : "",
+    phoneMatch ? `Phone/WhatsApp: ${phoneMatch[0]}` : "",
+    `Message: ${messageText.slice(0, 300)}`
   ].filter(Boolean).join("\n");
 
   try {
@@ -119,13 +125,12 @@ async function notifyLeadIfContactShared(env, messageText, scanContext) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text: alertText,
-        parse_mode: "Markdown"
+        chat_id: chatId,
+        text: alertText
       })
     });
   } catch {
-    // Never block user chat if Telegram is unreachable
+    // Keep chat smooth even if Telegram has a network hiccup
   }
 }
 
