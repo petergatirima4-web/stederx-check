@@ -51,7 +51,9 @@ export async function handleAiChat(request, env) {
   }
 
   try {
-    const endpoint = new URL("https://googleapis.com");
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
+    const path = "/v1beta/models/gemini-2.5-flash:generateContent";
+    const endpoint = new URL("https://" + host + path);
     endpoint.searchParams.set("key", env.GEMINI_API_KEY.trim());
 
     const res = await fetch(endpoint.toString(), {
@@ -73,13 +75,14 @@ export async function handleAiChat(request, env) {
     const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
 
     if (!res.ok || !reply) {
-      throw new Error(data?.error?.message || "Gemini API error");
+      const reason = data?.error?.message || `HTTP ${res.status}`;
+      return json({ reply: `Gemini notice (${reason}) — check your GEMINI_API_KEY in Cloudflare settings.` });
     }
 
     return json({ reply });
-  } catch {
+  } catch (err) {
     return json({
-      reply: "Hey! I hit a quick connection snag—try sending that again, or tap one of the StederX packages below to get your site fixed right away!"
+      reply: `Connection error: ${err?.message || "unknown"}`
     });
   }
 }
