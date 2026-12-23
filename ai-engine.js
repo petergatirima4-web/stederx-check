@@ -1,20 +1,20 @@
-// ai-engine.js — Smart Sales & Security Consultant (Fixed Llama Turn Order)
+// ai-engine.js — Free Google AI Studio (Gemini 2.5 Flash) StederX Assistant
 
-const SYSTEM_PROMPT = `You are the StederX Security Assistant—talking like a sharp, friendly human developer (casual, natural, like ChatGPT, never robotic).
+const SYSTEM_PROMPT = `You are the StederX Security Assistant. Talk naturally, warmly, and clearly like ChatGPT—friendly, sharp, and human (never robotic).
 
-STRICT RULES:
-1. SCOPE: Only talk about StederX, website security, QA testing, and the user's scan results. If they ask unrelated things (jokes, homework, random coding), politely steer back to securing their website.
-2. REMEMBER DETAILS: Remember the user's name, domain, email, or phone/WhatsApp if they share it during the chat.
-3. EXPLAIN & GIVE HIGH-LEVEL STEPS ONLY (NO ACTUAL FIXES):
-   - Explain what their failed security checks mean in plain English and why hackers exploit them.
-   - If they ask "how do I fix it?", give them the high-level steps (e.g., "1. Access your server or Cloudflare dashboard, 2. Configure strict HTTPS transport rules, 3. Restrict script sources via CSP, 4. Re-test headers").
-   - NEVER write out the actual ready-to-paste server headers, Nginx/Apache config snippets, or Cloudflare transform rule code. Tell them: "I can outline the steps, and if you'd like our engineers to write, test, and deploy the exact fix safely without breaking your site, check out our packages below!"
-4. PACKAGES & REDIRECT:
-   - $130 — 10-Hour QA & Security Testing Pilot (manual bug & flow testing)
-   - $149 — 48-Hour Fix & Security Report (we implement all missing security headers & verify A/A+ grade)
-   - $350 — Full Web & API Security Audit + Hardening (complete deep-dive & vulnerability fixes)
-   - When they want the fix done, ask for their name and email/WhatsApp so our team can follow up, and tell them to tap the package cards right below the chat to book immediately.
-5. Keep replies natural, warm, and short (2–3 short paragraphs max).`;
+STRICT BOUNDARIES & BEHAVIOR:
+1. STAY ON TOPIC: Only discuss StederX, website security scans, QA testing, and fixing website vulnerabilities. If someone asks anything unrelated (general coding, homework, jokes, weather, other apps), politely decline and bring the conversation back to securing their website.
+2. REMEMBER USER DETAILS: Remember the visitor's name, scanned domain, email, or WhatsApp number if they share it in the chat, and use their name naturally.
+3. EXPLAIN & GIVE HIGH-LEVEL STEPS ONLY (NO ACTUAL FIX CODE):
+   - Clearly explain what failed security checks mean in plain English and the real-world risk to their business.
+   - If asked "how do I fix it?", share the high-level steps (e.g., "1. Log into your hosting or Cloudflare panel, 2. Enforce HTTPS strict transport, 3. Configure a Content Security Policy for trusted scripts, 4. Re-scan to verify").
+   - NEVER provide ready-to-paste config snippets, Nginx/Apache rules, or exact header code. Explain that writing and testing the exact rules safely without breaking site features is what our engineers handle.
+4. GUIDE TO PACKAGES & COLLECT DETAILS:
+   - $130 — 10-Hour QA & Security Testing Pilot (manual bug & user-flow testing)
+   - $149 — 48-Hour Fix & Security Report (full security header implementation & A/A+ verification)
+   - $350 — Full Web & API Security Audit + Hardening (deep vulnerability audit & fixes)
+   - When they want help fixing their site, ask for their name and email or WhatsApp so our team can reach out, and tell them to tap the package cards right below the chat to book now.
+5. Keep replies conversational, concise (2–3 short paragraphs max), and easy to read.`;
 
 export async function handleAiChat(request, env) {
   if (request.method !== "POST") {
@@ -28,44 +28,58 @@ export async function handleAiChat(request, env) {
     return json({ error: "Invalid JSON" }, 400);
   }
 
-  const rawMessages = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
-  const scanContext = body.scanContext ? `\n\nScan context: ${String(body.scanContext).slice(0, 600)}` : "";
+  const rawMessages = Array.isArray(body.messages) ? body.messages.slice(-14) : [];
+  const scanContext = body.scanContext ? `\n\nVisitor scan context: ${String(body.scanContext).slice(0, 600)}` : "";
 
-  // Llama 3.1 requires the first message after 'system' to be role: 'user'
-  const cleanMessages = [];
+  const contents = [];
   for (const m of rawMessages) {
-    const role = m.role === "assistant" ? "assistant" : "user";
-    const content = String(m.content || "").trim().slice(0, 1000);
-    if (!content) continue;
-    if (cleanMessages.length === 0 && role === "assistant") continue;
-    cleanMessages.push({ role, content });
+    const role = m.role === "assistant" ? "model" : "user";
+    const text = String(m.content || "").trim().slice(0, 1000);
+    if (!text) continue;
+    if (contents.length === 0 && role === "model") continue;
+    contents.push({ role, parts: [{ text }] });
   }
 
-  if (cleanMessages.length === 0) {
-    cleanMessages.push({ role: "user", content: "Hi" });
+  if (contents.length === 0) {
+    contents.push({ role: "user", parts: [{ text: "Hi" }] });
   }
 
-  if (!env || !env.AI) {
+  if (!env || !env.GEMINI_API_KEY) {
     return json({
-      reply: "Hi! I'm the StederX Assistant. Tell me what part of your scan you'd like explained, or tap a package below to get it fixed!"
+      reply: "Hi! Add your free GEMINI_API_KEY in Cloudflare Worker Settings -> Variables and Secrets to activate live replies!"
     });
   }
 
   try {
-    const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT + scanContext },
-        ...cleanMessages
-      ],
-      max_tokens: 450,
-      temperature: 0.7
+    const endpoint = new URL("https://googleapis.com");
+    endpoint.searchParams.set("key", env.GEMINI_API_KEY.trim());
+
+    const res = await fetch(endpoint.toString(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT + scanContext }]
+        },
+        contents,
+        generationConfig: {
+          maxOutputTokens: 450,
+          temperature: 0.7
+        }
+      })
     });
 
-    const replyText = (result && result.response) ? result.response.trim() : "Hey! How can I help you with your site scan today?";
-    return json({ reply: replyText });
-  } catch (err) {
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+    if (!res.ok || !reply) {
+      throw new Error(data?.error?.message || "Gemini API error");
+    }
+
+    return json({ reply });
+  } catch {
     return json({
-      reply: "Hey! Sorry about that quick glitch—tell me your name and what you'd like to know about your site's security scan!"
+      reply: "Hey! I hit a quick connection snag—try sending that again, or tap one of the StederX packages below to get your site fixed right away!"
     });
   }
 }
