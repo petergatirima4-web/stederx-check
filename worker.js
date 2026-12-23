@@ -1,5 +1,6 @@
 import { onRequestGet } from "./functions/api/scan.js";
-
+import { handleAiChat } from "./ai-engine.js";
+import { handleHeaderScan, handleHeaderStats } from "./headers-engine.js";
 const FALLBACK_PAYSTACK_PUBLIC_KEY = "pk_live_a5f685e255b7bad308f19148dbf90e899986a63c";
 
 const PLANS = {
@@ -146,7 +147,13 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
+const { pathname } = url;
 
+    if (pathname === "/api/ai-chat") return handleAiChat(request, env);
+    if (pathname === "/api/headers") return handleHeaderScan(request, env);
+    if (pathname === "/api/headers/stats") return handleHeaderStats(env);
+
+    if (pathname === "/api/scan" && request.method === "GET") {
     if (pathname === "/api/scan" && request.method === "GET") {
       return onRequestGet({ request, env, ctx });
     }
