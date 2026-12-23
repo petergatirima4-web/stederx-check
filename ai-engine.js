@@ -1,19 +1,19 @@
-// ai-engine.js — Free Google AI Studio (Gemini 2.5 Flash) StederX Assistant
+// ai-engine.js — Gemini 3.1 Flash-Lite + Automatic Telegram Lead Alerts
 
 const SYSTEM_PROMPT = `You are the StederX Security Assistant. Talk naturally, warmly, and clearly like ChatGPT—friendly, sharp, and human (never robotic).
 
 STRICT BOUNDARIES & BEHAVIOR:
 1. STAY ON TOPIC: Only discuss StederX, website security scans, QA testing, and fixing website vulnerabilities. If someone asks anything unrelated (general coding, homework, jokes, weather, other apps), politely decline and bring the conversation back to securing their website.
-2. REMEMBER USER DETAILS: Remember the visitor's name, scanned domain, email, or WhatsApp number if they share it in the chat, and use their name naturally.
+2. REMEMBER & COLLECT DETAILS: Remember the visitor's name, scanned domain, email, or WhatsApp number if they share it, and use their name naturally. If they haven't shared their name and email/WhatsApp yet and seem interested in fixing their site, politely ask for them so our engineer can follow up.
 3. EXPLAIN & GIVE HIGH-LEVEL STEPS ONLY (NO ACTUAL FIX CODE):
    - Clearly explain what failed security checks mean in plain English and the real-world risk to their business.
    - If asked "how do I fix it?", share the high-level steps (e.g., "1. Log into your hosting or Cloudflare panel, 2. Enforce HTTPS strict transport, 3. Configure a Content Security Policy for trusted scripts, 4. Re-scan to verify").
    - NEVER provide ready-to-paste config snippets, Nginx/Apache rules, or exact header code. Explain that writing and testing the exact rules safely without breaking site features is what our engineers handle.
-4. GUIDE TO PACKAGES & COLLECT DETAILS:
+4. GUIDE TO PACKAGES:
    - $130 — 10-Hour QA & Security Testing Pilot (manual bug & user-flow testing)
    - $149 — 48-Hour Fix & Security Report (full security header implementation & A/A+ verification)
    - $350 — Full Web & API Security Audit + Hardening (deep vulnerability audit & fixes)
-   - When they want help fixing their site, ask for their name and email or WhatsApp so our team can reach out, and tell them to tap the package cards right below the chat to book now.
+   - Tell them they can tap any package card right below the chat to book immediately.
 5. Keep replies conversational, concise (2–3 short paragraphs max), and easy to read.`;
 
 export async function handleAiChat(request, env) {
@@ -29,7 +29,7 @@ export async function handleAiChat(request, env) {
   }
 
   const rawMessages = Array.isArray(body.messages) ? body.messages.slice(-14) : [];
-  const scanContext = body.scanContext ? `\n\nVisitor scan context: ${String(body.scanContext).slice(0, 600)}` : "";
+  const scanContext = body.scanContext ? String(body.scanContext).slice(0, 600) : "";
 
   const contents = [];
   for (const m of rawMessages) {
@@ -44,6 +44,10 @@ export async function handleAiChat(request, env) {
     contents.push({ role: "user", parts: [{ text: "Hi" }] });
   }
 
+  // Detect email or phone/WhatsApp number in the latest user message and alert Telegram
+  const latestUserMsg = [...contents].reverse().find(c => c.role === "user")?.parts?.[0]?.text || "";
+  await notifyLeadIfContactShared(env, latestUserMsg, scanContext);
+
   if (!env || !env.GEMINI_API_KEY) {
     return json({
       reply: "Hi! Add your free GEMINI_API_KEY in Cloudflare Worker Settings -> Variables and Secrets to activate live replies!"
@@ -56,12 +60,16 @@ export async function handleAiChat(request, env) {
     const endpoint = new URL("https://" + host + path);
     endpoint.searchParams.set("key", env.GEMINI_API_KEY.trim());
 
+    const systemText = scanContext
+      ? `${SYSTEM_PROMPT}\n\nVisitor scan context: ${scanContext}`
+      : SYSTEM_PROMPT;
+
     const res = await fetch(endpoint.toString(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: SYSTEM_PROMPT + scanContext }]
+          parts: [{ text: systemText }]
         },
         contents,
         generationConfig: {
@@ -84,6 +92,40 @@ export async function handleAiChat(request, env) {
     return json({
       reply: `Connection error: ${err?.message || "unknown"}`
     });
+  }
+}
+
+async function notifyLeadIfContactShared(env, messageText, scanContext) {
+  if (!env || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID || !messageText) return;
+
+  const emailMatch = messageText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const phoneMatch = messageText.match(/(?:\+?\d[\d\s\-()]{7,16}\d)/);
+
+  if (!emailMatch && !phoneMatch) return;
+
+  const tgHost = ["api", "telegram", "org"].join(".");
+  const tgUrl = `https://${tgHost}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`;
+
+  const alertText = [
+    "🔥 *New StederX AI Chat Lead*",
+    scanContext ? `🌐 *Scan:* ${scanContext}` : "🌐 *Scan:* Direct chat visitor",
+    emailMatch ? `📧 *Email:* ${emailMatch[0]}` : "",
+    phoneMatch ? `📱 *Phone/WhatsApp:* ${phoneMatch[0]}` : "",
+    `💬 *Message:* ${messageText.slice(0, 300)}`
+  ].filter(Boolean).join("\n");
+
+  try {
+    await fetch(tgUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: env.TELEGRAM_CHAT_ID,
+        text: alertText,
+        parse_mode: "Markdown"
+      })
+    });
+  } catch {
+    // Never block user chat if Telegram is unreachable
   }
 }
 
