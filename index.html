@@ -141,7 +141,7 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <div id="toast" role="status" aria-live="polite">
 <div style="font-size:12.5px"><b>Did you understand your URL errors?</b><div style="color:#C7CDD8">Need help fixing failed checks fast?</div></div>
 <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-<a id="toastGo" href="pricing.html" class="btn red" style="padding:8px 11px;font-size:12px">Fix Plans</a>
+<a id="toastGo" href="/ai-helper" class="btn red" style="padding:8px 11px;font-size:12px;text-decoration:none">Fix Plans</a>
 <button id="toastX" type="button" style="background:transparent;border:0;color:#9BA3B4;font-size:18px;cursor:pointer;line-height:1">&times;</button>
 </div>
 </div>
@@ -174,7 +174,8 @@ function setMenu(on) {
 }
 function showToast() {
   clearTimeout(toastTimer);
-  g("toastGo").href = pricingUrl();
+  const dom = last ? last.domain : g("u").value.trim();
+    g("toastGo").href = dom ? "/ai-helper?domain=" + encodeURIComponent(dom) : "/ai-helper";
   g("toast").classList.add("on");
   toastTimer = setTimeout(() => g("toast").classList.remove("on"), 5000);
 }
