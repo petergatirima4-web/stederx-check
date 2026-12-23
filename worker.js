@@ -147,13 +147,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
-const { pathname } = url;
-
-    if (pathname === "/api/ai-chat") return handleAiChat(request, env);
+if (pathname === "/api/ai-chat") return handleAiChat(request, env);
     if (pathname === "/api/headers") return handleHeaderScan(request, env);
     if (pathname === "/api/headers/stats") return handleHeaderStats(env);
+    if (pathname === "/pricing" && url.searchParams.has("domain")) return Response.redirect(url.origin + "/ai-helper" + url.search, 302);
 
-    if (pathname === "/api/scan" && request.method === "GET") {
     if (pathname === "/api/scan" && request.method === "GET") {
       return onRequestGet({ request, env, ctx });
     }
