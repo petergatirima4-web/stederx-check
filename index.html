@@ -175,7 +175,13 @@ function setMenu(on) {
 function showToast() {
   clearTimeout(toastTimer);
   const dom = last ? last.domain : g("u").value.trim();
-    g("toastGo").href = dom ? "/ai-helper?domain=" + encodeURIComponent(dom) : "/ai-helper";
+  const fails = last && Array.isArray(last.checks)
+    ? last.checks.filter((x) => x.status === "fail").map((x) => x.name).join(", ")
+    : "";
+  const qs = new URLSearchParams();
+  if (dom) qs.set("domain", dom);
+  if (fails) qs.set("errors", fails);
+  g("toastGo").href = qs.toString() ? "/ai-helper?" + qs.toString() : "/ai-helper";
   g("toast").classList.add("on");
   toastTimer = setTimeout(() => g("toast").classList.remove("on"), 5000);
 }
