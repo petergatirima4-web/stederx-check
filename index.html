@@ -6,6 +6,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#181B20">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F6F7F9;color:#181B20;line-height:1.5}
 header{background:#fff;border-bottom:1px solid #E5E8EE;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
@@ -86,7 +87,7 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true"><rect x="18" y="6" width="36" height="42" rx="10" fill="#181B20"/><path d="M36 14L46 18V27C46 33.5 41.7 38.4 36 40C30.3 38.4 26 33.5 26 27V18L36 14Z" stroke="#DE3723" stroke-width="2.6"/><path d="M32 27L35 30L41 24" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="4" fill="#FF8A3D"/><circle cx="62" cy="34" r="3.5" fill="#DE3723"/></svg>
 <h1>Inspect any public website in seconds.</h1>
 <p>Read-only check across HTTPS, redirects, security headers, cookies, DNS protection, and exposed files.</p>
-<form id="sf" class="bar"><input id="u" placeholder="Enter a domain name (e.g. example.com)" autocomplete="off" required><button id="sb" type="submit">Scan Website</button></form>
+<form id="sf" class="bar"><input id="u" placeholder="Enter a domain name (e.g. example.com)" autocomplete="off" required><div class="cf-turnstile" data-sitekey="0x4AAAAAAHLJRmBi8kazg2Gs"></div><button id="sb" type="submit">Scan Website</button></form>
 <div id="hist" class="chips"></div>
 </section>
 <main class="wrap">
@@ -357,7 +358,8 @@ g("sf").onsubmit = async (e) => {
   g("sb").disabled = true;
   g("sb").textContent = "Scanning...";
   try {
-    const r = await fetch("/api/scan?url=" + encodeURIComponent(v));
+    const token = turnstile.getResponse();
+    const r = await fetch("/api/scan?url=" + encodeURIComponent(v) + "&token=" + encodeURIComponent(token));
     const d = await r.json();
     if (!r.ok || d.error) throw new Error(d.error || "Scan failed");
     last = d;
@@ -421,9 +423,11 @@ g("gauges").innerHTML = Object.entries(m).map(([k, v]) => {
     g("sc").textContent = "--";
     g("rl").innerHTML = "";
     g("rc").scrollIntoView({ behavior: "smooth" });
+  } finally {
+    if (window.turnstile) turnstile.reset();
+    g("sb").disabled = false;
+    g("sb").textContent = "Scan Website";
   }
-  g("sb").disabled = false;
-  g("sb").textContent = "Scan Website";
 };
 
 g("cpR").onclick = async () => {
