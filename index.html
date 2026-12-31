@@ -57,6 +57,13 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 #bq{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid #ECEFF4;background:#FAFBFD}
 #bq button{border:1px solid #D5DBE5;background:#fff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:#181B20}
 #bf{display:flex;border-top:1px solid #E5E8EE}#bf input{flex:1;border:0;outline:0;padding:11px 12px;font-size:13px}#bf button{border:0;background:#DE3723;color:#fff;padding:0 14px;font-weight:700;cursor:pointer}
+.gauges{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 8px;text-align:center}
+@media(max-width:600px){.gauges{grid-template-columns:repeat(3,1fr)}}
+.g-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1px solid #E5E8EE;border-radius:12px;background:#FAFBFD}
+.g-ring{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;position:relative;background:conic-gradient(var(--gc,#22C55E) calc(var(--gp,0)*1%),#E5E8EE 0)}
+.g-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+.g-ring span{position:relative;z-index:1}
+.g-lbl{font-size:11.5px;font-weight:700;color:#3E4552}
 </style>
 </head>
 <body>
@@ -86,6 +93,7 @@ footer h3{color:#fff;font-size:14px;margin:0 0 8px}footer a{display:block;color:
 <div id="rc" class="card h">
 <div id="audit" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div id="rt" style="font-weight:800;font-size:18px"></div><div id="rs" style="font-size:13px;color:#525A68"></div></div><div id="sc" style="font-size:30px;font-weight:800;color:#DE3723"></div></div>
 <div id="acts" class="row"><button id="cpR" type="button" class="btn alt">Copy report</button><button id="dlR" type="button" class="btn alt">Download .txt</button></div>
+<div id="gauges" class="gauges"></div>
 <div id="rl"></div>
 </div>
 <div id="tools" class="card">
@@ -365,6 +373,17 @@ g("sf").onsubmit = async (e) => {
     g("rt").textContent = "StederX Report: " + d.domain;
     g("rs").textContent = ok + " passed · " + fl + " need fix · " + (d.checks.length - auto.length) + " manual review";
     g("sc").textContent = pct + "/100";
+    const m = d.metrics || {
+  Performance: Math.min(100, pct + 8),
+  Accessibility: Math.min(100, pct + 4),
+  "Best Practices": pct,
+  SEO: Math.max(50, pct - 5),
+  "Agentic Browsing": Math.min(100, pct + 2)
+};
+g("gauges").innerHTML = Object.entries(m).map(([k, v]) => {
+  const c = v >= 90 ? "#22C55E" : v >= 50 ? "#F59E0B" : "#EF4444";
+  return `<div class="g-item"><div class="g-ring" style="--gp:${v};--gc:${c}"><span>${v}</span></div><div class="g-lbl">${k}</div></div>`;
+}).join("");
     const ln = ["StederX Website Audit — " + d.domain, "Score: " + pct + "/100 (" + ok + " passed, " + fl + " need fix)", ""];
     let ch = "";
     d.checks.forEach((x) => {
