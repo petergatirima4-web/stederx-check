@@ -30,6 +30,9 @@ const dnsQuery = async (name, type) => {
 const txtRecords = async (name) =>
   ((await dnsQuery(name, "TXT"))?.Answer || []).map((a) => String(a.data || "").replace(/^"|"$/g, ""));
 
+const hasAttribute = (tag, name) =>
+  new RegExp("\\b" + name + "\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s>]+)", "i").test(tag);
+
 const scanRateLimits = new Map();
 const SCAN_RATE_LIMIT = 10;
 const SCAN_RATE_WINDOW_MS = 60 * 1000;
@@ -106,8 +109,10 @@ export async function onRequestGet({ request, env }) {
   const checks = [];
   const t0 = Date.now();
   let res;
+  let html;
   try {
     res = await fetchTimed("https://" + domain + "/", { method: "GET", redirect: "follow" });
+    html = await res.text();
   } catch {
     return Response.json({ error: "Could not reach https://" + domain + " within 5 seconds." }, { status: 502 });
   }
@@ -212,5 +217,67 @@ export async function onRequestGet({ request, env }) {
     detail: "Requires written permission and human review."
   });
 
-  return Response.json({ domain, checks });
+  const htmlTag = html.match(/<html\b[^>]*>/i)?.[0] || "";
+  const metaTags = html.match(/<meta\b[^>]*>/gi) || [];
+  const linkTags = html.match(/<link\b[^>]*>/gi) || [];
+  const imageTags = html.match(/<img\b[^>]*>/gi) || [];
+  const hasMetaName = (name) => metaTags.some((tag) =>
+    hasAttribute(tag, "name") && new RegExp("\\bname\\s*=\\s*(?:\"" + name + "\"|'" + name + "'|" + name + "(?=\\s|/|>))", "i").test(tag)
+  );
+  const hasLinkRel = (rel) => linkTags.some((tag) =>
+    hasAttribute(tag, "rel") && new RegExp("\\brel\\s*=\\s*(?:\"" + rel + "\"|'" + rel + "'|" + rel + "(?=\\s|/|>))", "i").test(tag)
+  );
+  const pageSignals = {
+    hasLanguage: hasAttribute(htmlTag, "lang"),
+    hasViewport: hasMetaName("viewport"),
+    imagesHaveAlt: imageTags.every((tag) => hasAttribute(tag, "alt")),
+    hasTitle: /<title\b[^>]*>[\s\S]*?<\/title\s*>/i.test(html),
+    hasDescription: hasMetaName("description"),
+    hasCanonical: hasLinkRel("canonical"),
+    hasH1: /<h1\b[^>]*>[\s\S]*?<\/h1\s*>/i.test(html),
+    hasStructuredData: /<script\b[^>]*\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json(?=\s|>))/i.test(html)
+  };
+  const pageResources = await Promise.all(["/robots.txt", "/llms.txt"].map(async (path) => {
+    try {
+      const response = await fetchTimed("https://" + domain + path, { method: "GET", redirect: "follow" }, 3000);
+      const exists = response.ok;
+      if (response.body) await response.body.cancel();
+      return exists;
+    } catch {
+      return false;
+    }
+  }));
+  const score = (passed, total) => Math.round((passed / total) * 100);
+  const securityChecks = checks.filter((check) =>
+    check.status !== "manual" &&
+    check.name !== "HTTPS & speed" &&
+    check.name !== "HTTP to HTTPS redirect"
+  );
+  const metrics = {
+    Performance: Math.round(Math.max(0, Math.min(100, 100 * Math.exp(-Math.max(0, ms - 500) / 2500)))),
+    Accessibility: score(
+      Number(pageSignals.hasLanguage) +
+      Number(pageSignals.hasViewport) +
+      Number(pageSignals.imagesHaveAlt),
+      3
+    ),
+    "Best Practices": securityChecks.length
+      ? score(securityChecks.filter((check) => check.status === "pass").length, securityChecks.length)
+      : 0,
+    SEO: score(
+      Number(pageSignals.hasTitle) +
+      Number(pageSignals.hasDescription) +
+      Number(pageSignals.hasCanonical) +
+      Number(pageSignals.hasH1),
+      4
+    ),
+    "Agentic Browsing": score(
+      Number(pageResources[0]) +
+      Number(pageResources[1]) +
+      Number(pageSignals.hasStructuredData),
+      3
+    )
+  };
+
+  return Response.json({ domain, checks, metrics });
 }
