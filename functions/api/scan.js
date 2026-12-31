@@ -30,7 +30,59 @@ const dnsQuery = async (name, type) => {
 const txtRecords = async (name) =>
   ((await dnsQuery(name, "TXT"))?.Answer || []).map((a) => String(a.data || "").replace(/^"|"$/g, ""));
 
-export async function onRequestGet({ request }) {
+const scanRateLimits = new Map();
+const SCAN_RATE_LIMIT = 10;
+const SCAN_RATE_WINDOW_MS = 60 * 1000;
+
+function isRateLimited(ip, now = Date.now()) {
+  for (const [key, entry] of scanRateLimits) {
+    if (entry.resetAt <= now) scanRateLimits.delete(key);
+  }
+
+  const entry = scanRateLimits.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    scanRateLimits.set(ip, { count: 1, resetAt: now + SCAN_RATE_WINDOW_MS });
+    return false;
+  }
+  if (entry.count >= SCAN_RATE_LIMIT) return true;
+  entry.count += 1;
+  return false;
+}
+
+async function verifyTurnstile(token, ip, secret) {
+  const form = new URLSearchParams({ secret, response: token, remoteip: ip });
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: form
+  });
+  if (!response.ok) throw new Error("Turnstile verification request failed.");
+  return (await response.json()).success === true;
+}
+
+export async function onRequestGet({ request, env }) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return Response.json({ error: "Unable to identify request IP." }, { status: 400 });
+  if (isRateLimited(ip)) {
+    return Response.json(
+      { error: "Rate limit exceeded. Try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
+
+  const token = new URL(request.url).searchParams.get("token") || "";
+  if (!token) return Response.json({ error: "Complete the Turnstile challenge." }, { status: 403 });
+  if (!env?.TURNSTILE_SECRET) {
+    return Response.json({ error: "Turnstile verification is not configured." }, { status: 503 });
+  }
+  try {
+    if (!(await verifyTurnstile(token, ip, env.TURNSTILE_SECRET))) {
+      return Response.json({ error: "Turnstile verification failed." }, { status: 403 });
+    }
+  } catch {
+    return Response.json({ error: "Turnstile verification is unavailable." }, { status: 502 });
+  }
+
   let raw = (new URL(request.url).searchParams.get("url") || "").trim();
   if (!raw) return Response.json({ error: "Enter a domain like example.com." }, { status: 400 });
   if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
