@@ -22,7 +22,7 @@ const PLANS = {
     planEnvKey: "PAYSTACK_PLAN_49"
   },
   "99": {
-    name: "StederX Business (Monthly)",
+    name: "StederX Pro (Monthly)",
     usd: "$99.00/mo",
     kesAmount: 1290000,
     kesLabel: "KES 12,900 / mo",
@@ -117,7 +117,7 @@ function renderCheckoutPage(planId, domain, paystackPublicKey, paystackPlanCode)
     <div style="display:flex;gap:8px;margin-top:14px;font-size:12px;">
       <a href="/checkout?plan=19&domain=${encodeURIComponent(domain)}" style="flex:1;text-align:center;padding:8px;border-radius:8px;text-decoration:none;border:1px solid ${activeId === "19" ? "#2563eb" : "#334155"};background:${activeId === "19" ? "#1e3a8a" : "#0f172a"};color:#f8fafc;">Starter $19/mo</a>
       <a href="/checkout?plan=49&domain=${encodeURIComponent(domain)}" style="flex:1;text-align:center;padding:8px;border-radius:8px;text-decoration:none;border:1px solid ${activeId === "49" ? "#2563eb" : "#334155"};background:${activeId === "49" ? "#1e3a8a" : "#0f172a"};color:#f8fafc;">Growth $49/mo</a>
-      <a href="/checkout?plan=99&domain=${encodeURIComponent(domain)}" style="flex:1;text-align:center;padding:8px;border-radius:8px;text-decoration:none;border:1px solid ${activeId === "99" ? "#2563eb" : "#334155"};background:${activeId === "99" ? "#1e3a8a" : "#0f172a"};color:#f8fafc;">Business $99/mo</a>
+      <a href="/checkout?plan=99&domain=${encodeURIComponent(domain)}" style="flex:1;text-align:center;padding:8px;border-radius:8px;text-decoration:none;border:1px solid ${activeId === "99" ? "#2563eb" : "#334155"};background:${activeId === "99" ? "#1e3a8a" : "#0f172a"};color:#f8fafc;">Pro $99/mo</a>
     </div>
     <form id="checkout-form" style="margin-top:18px;display:flex;flex-direction:column;gap:12px;">
       <label style="font-size:13px;color:#cbd5e1;">

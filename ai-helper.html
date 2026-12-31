@@ -46,9 +46,9 @@
 <div id="chatBox" class="chat-box"></div>
 
 <div class="packages-bar">
-  <a id="pkg130" href="/pricing.html" class="pkg-card"><strong>$130 — QA Pilot</strong>10-Hr Testing &amp; Bug Check</a>
-  <a id="pkg149" href="/pricing.html" class="pkg-card"><strong>$149 — 48-Hr Fix</strong>Fix All Failed Headers</a>
-  <a id="pkg350" href="/pricing.html" class="pkg-card"><strong>$350 — Full Audit</strong>Deep Web &amp; API Hardening</a>
+  <a id="pkg19" href="/checkout?plan=19" class="pkg-card"><strong>$19/mo — Starter</strong>Daily security monitoring + badge</a>
+  <a id="pkg49" href="/checkout?plan=49" class="pkg-card"><strong>$49/mo — Growth</strong>Protection, header/DNS fixes + QA</a>
+  <a id="pkg99" href="/checkout?plan=99" class="pkg-card"><strong>$99/mo — Pro</strong>Up to 3 sites + human QA and reports</a>
 </div>
 
 <div class="input-bar">
@@ -65,17 +65,18 @@
   const params = new URLSearchParams(window.location.search);
   const scannedDomain = params.get("domain") || "";
   const failedErrors = params.get("errors") || "";
+  const gaugeScores = params.get("scores") || "";
 
-  if (scannedDomain) {
-    const q = "?domain=" + encodeURIComponent(scannedDomain);
-    document.getElementById("pkg130").href = "/pricing.html" + q;
-    document.getElementById("pkg149").href = "/pricing.html" + q;
-    document.getElementById("pkg350").href = "/pricing.html" + q;
-  }
+  const checkoutUrl = (plan) =>
+    "/checkout?plan=" + plan + (scannedDomain ? "&domain=" + encodeURIComponent(scannedDomain) : "");
+  document.getElementById("pkg19").href = checkoutUrl("19");
+  document.getElementById("pkg49").href = checkoutUrl("49");
+  document.getElementById("pkg99").href = checkoutUrl("99");
 
   const scanContext = [
     scannedDomain ? `Domain scanned: ${scannedDomain}` : "",
-    failedErrors ? `Failed checks: ${failedErrors}` : ""
+    gaugeScores ? `5-gauge scores: ${gaugeScores}` : "",
+    failedErrors ? `Failed checks: ${failedErrors.slice(0, 250)}` : ""
   ].filter(Boolean).join(" | ");
 
   const history = [];

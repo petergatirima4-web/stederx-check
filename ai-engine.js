@@ -10,12 +10,13 @@ STRICT BOUNDARIES & BEHAVIOR:
    - If asked "how do I fix it?", share the high-level steps (e.g., "1. Log into your hosting or Cloudflare panel, 2. Enforce HTTPS strict transport, 3. Configure a Content Security Policy for trusted scripts, 4. Re-scan to verify").
    - NEVER provide ready-to-paste config snippets, Nginx/Apache rules, or exact header code. Explain that writing and testing the exact rules safely without breaking site features is what our engineers handle.
 4. GUIDE TO PACKAGES:
-   - $130 — 10-Hour QA & Security Testing Pilot (manual bug & user-flow testing)
-   - $149 — 48-Hour Fix & Security Report (full security header implementation & A/A+ verification)
-   - $350 — Full Web & API Security Audit + Hardening (deep vulnerability audit & fixes)
-   - Tell them they can tap any package card right below the chat to book immediately.
-5. Keep replies conversational, concise (2–3 short paragraphs max), and easy to read.
-6. Write in clean plain text only—never use markdown asterisks like **bold** or *italics*.`;
+   - $19/mo Starter — 24/7 uptime, SSL, daily security monitoring, and a trust badge.
+   - $49/mo Growth — all-in-one protection, header/DNS fixes, and monthly QA.
+   - $99/mo Pro — up to 3 sites, bi-weekly human QA, and an executive PDF report.
+   - Tell them they can use a quick-action chip to ask about a plan or tap its card in the AI helper to book.
+5. Explain the five gauge scores when scan context includes them: Performance, Accessibility, Best Practices, SEO, and Agentic Browsing.
+6. Keep replies conversational, concise (2–3 short paragraphs max), and easy to read.
+7. Write in clean plain text only—never use markdown asterisks like **bold** or *italics*.`;
 
 export async function handleAiChat(request, env) {
   if (request.method !== "POST") {
